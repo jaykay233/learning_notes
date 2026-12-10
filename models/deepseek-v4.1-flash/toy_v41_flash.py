@@ -5,14 +5,14 @@ DeepSeek-V4.1-Flash 教学用精简 PyTorch 版（CPU 可跑）。
   40 层 = 20 encoder + 20 decoder, d=5120, MoE 384 routed / top-6,
   CSA2 Full/Reindex/Reuse + SWA, CED, Single-Pass mHC, Engram, DSpark...
 
-本文件只保留“挖透结构”所需的四条主干：
+本文件保留主干四条：
   1. CED：decoder 的 global KV 从 encoder 末层 hidden 投影
   2. CSA2：Full / Reindex / Reuse 三模式 + 非重叠压缩
   3. SWA：每层本地窗口 KV（与 global 稀疏分支并列）
   4. MoE + 简化 mHC（hc_mult 路 residual mixing）
 
-刻意省略：视觉塔、Engram、DSpark、FP4 KV、Hierarchical Sparse Indexer、
-真实 MLA LoRA 形状、Single-Pass Sinkhorn 训练细节。维度也缩到玩具级。
+扩展（视觉 / Engram / DSpark / FP4 KV / 层级 Indexer）见 toy_extensions.py。
+真实 MLA LoRA 形状与 Single-Pass Sinkhorn 细节仍简化。维度缩到玩具级。
 """
 
 from __future__ import annotations

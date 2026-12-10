@@ -255,7 +255,9 @@ models/
 │   └── mqa.md            # MQA / Attention Layer 详解
 ├── deepseek-v4.1-flash/
 │   ├── architecture.md   # V4.1-Flash：CED + CSA2 玩具前向讲解
-│   └── toy_v41_flash.py  # CPU 可跑的精简 PyTorch 实现与自检
+│   ├── extensions.md     # 视觉 / Engram / DSpark / FP4 / 层级 Indexer
+│   ├── toy_v41_flash.py  # CPU 可跑主干玩具
+│   └── toy_extensions.py # 上述扩展的可运行自检
 ├── deepinfer/
 │   ├── architecture.md   # DeepInfer 执行骨架与 YOCO 跨层 KV source / consumer
 │   ├── swa-bounded-replay.md # SWA 与主 KV 状态边界、重放窗口与近似来源
@@ -724,7 +726,9 @@ PDL 不消除 CPU launch；Dynamic Parallelism 不等同于 PDL
 | 文档 | 内容 |
 |---|---|
 | [architecture.md](models/deepseek-v4.1-flash/architecture.md) | CED 分界、CSA2 Full/Reindex/Reuse、SWA+稀疏双分支、与真实规模对照 |
-| [toy_v41_flash.py](models/deepseek-v4.1-flash/toy_v41_flash.py) | CPU 可跑精简 PyTorch；`python3 models/deepseek-v4.1-flash/toy_v41_flash.py` |
+| [extensions.md](models/deepseek-v4.1-flash/extensions.md) | 视觉 unshuffle、Engram、DSpark、FP4 KV、Hierarchical Sparse Indexer |
+| [toy_v41_flash.py](models/deepseek-v4.1-flash/toy_v41_flash.py) | 主干玩具；`python3 models/deepseek-v4.1-flash/toy_v41_flash.py` |
+| [toy_extensions.py](models/deepseek-v4.1-flash/toy_extensions.py) | 扩展自检；`python3 models/deepseek-v4.1-flash/toy_extensions.py` |
 
 ## DeepInfer
 

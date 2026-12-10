@@ -12,7 +12,7 @@
 小节：CED + CSA2 玩具前向
 知识点：encoder/decoder 分界、Full/Reindex/Reuse、SWA 与稀疏 global 双分支
 上次：deepseek_v4 的 CSA/HCA + mHC；deepinfer 的 YOCO source/consumer
-下次：Hierarchical Sparse Indexer、SWA Bounded Replay、Engram / DSpark（另开笔记）
+下次：extensions.md（视觉 / Engram / DSpark / FP4 / 层级 Indexer）
 PTX：不适用
 ```
 
@@ -169,9 +169,7 @@ decoder Full `m=1` 时槽数=16，与 token 对齐；Reindex 只改 top-k，不�
 - [x] 缩小版 MoE 与 mHC 多路 residual
 - [x] CPU 可跑自检脚本
 
-下一知识点（建议开新文件）：
+扩展已补：见 [extensions.md](extensions.md) + [toy_extensions.py](toy_extensions.py)
+（视觉 / Engram / DSpark / FP4 KV / Hierarchical Sparse Indexer）。
 
-- Hierarchical Sparse Indexer（decoder 候选池）
-- SWA Bounded Replay 窗口截断公式
-- Engram 查表与 prefetch
-- DSpark draft / 置信度调度
+仍可另开：SWA Bounded Replay 精确公式、Mega-mHC 读写计数、Engram RDMA prefetch 时序。
