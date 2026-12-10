@@ -253,6 +253,9 @@ models/
 │   ├── architecture.md   # DeepSeek-V4：MQA / CSA / HCA、MoE、mHC
 │   ├── mhc.md            # mHC（流形约束超连接）详解与伪代码
 │   └── mqa.md            # MQA / Attention Layer 详解
+├── deepseek-v4.1-flash/
+│   ├── architecture.md   # V4.1-Flash：CED + CSA2 玩具前向讲解
+│   └── toy_v41_flash.py  # CPU 可跑的精简 PyTorch 实现与自检
 ├── deepinfer/
 │   ├── architecture.md   # DeepInfer 执行骨架与 YOCO 跨层 KV source / consumer
 │   ├── swa-bounded-replay.md # SWA 与主 KV 状态边界、重放窗口与近似来源
@@ -324,6 +327,7 @@ models/
 | 目录 | 模型 | 主干注意力 | 残差 / 额外容量 | 备注 |
 |---|---|---|---|---|
 | `deepseek_v4/` | DeepSeek-V4 | MQA + CSA/HCA | **mHC** | 压缩稀疏检索 |
+| `deepseek-v4.1-flash/` | DeepSeek-V4.1-Flash | **CSA2 + SWA**（CED） | **mHC**（玩具版） | 精简 PyTorch toy；552B / 8B·16B active |
 | `deepinfer/` | DeepInfer / DeepSeek-V4.1-Flash runtime | YOCO 跨层 KV 共享 | CrossLayerRuntime | 离线执行骨架、source/consumer 映射 |
 | `glm-5.3/` | GLM-5.3 text | **MLA + DSA** | 单流 | 与 Flash 不是同一套 |
 | `glm-5.3-flash/` | GLM-5.3-Flash | **KDA + MLA**（hybrid） | **mHC** | `Glm5Next*` |
@@ -712,6 +716,15 @@ PDL 不消除 CPU launch；Dynamic Parallelism 不等同于 PDL
 | [architecture.md](models/deepseek_v4/architecture.md) | 模块树、MQA / CSA / HCA、MoE、KV 与压缩状态 |
 | [mhc.md](models/deepseek_v4/mhc.md) | mHC 动机、公式、Sinkhorn、层内数据流与伪代码 |
 | [mqa.md](models/deepseek_v4/mqa.md) | MQA 投影形状、单 KV head、RoPE/nope、CSA/HCA 与 Attention 数据流 |
+
+## DeepSeek-V4.1-Flash
+
+对照 Tech Report（CED + CSA2）的教学玩具，用来挖透结构再接 DeepInfer。
+
+| 文档 | 内容 |
+|---|---|
+| [architecture.md](models/deepseek-v4.1-flash/architecture.md) | CED 分界、CSA2 Full/Reindex/Reuse、SWA+稀疏双分支、与真实规模对照 |
+| [toy_v41_flash.py](models/deepseek-v4.1-flash/toy_v41_flash.py) | CPU 可跑精简 PyTorch；`python3 models/deepseek-v4.1-flash/toy_v41_flash.py` |
 
 ## DeepInfer
 
