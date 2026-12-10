@@ -169,7 +169,11 @@ decoder Full `m=1` 时槽数=16，与 token 对齐；Reindex 只改 top-k，不�
 - [x] 缩小版 MoE 与 mHC 多路 residual
 - [x] CPU 可跑自检脚本
 
-扩展已补：见 [extensions.md](extensions.md) + [toy_extensions.py](toy_extensions.py)
-（视觉 / Engram / DSpark / FP4 KV / Hierarchical Sparse Indexer）。
+扩展与生产向展开：
 
-仍可另开：SWA Bounded Replay 精确公式、Mega-mHC 读写计数、Engram RDMA prefetch 时序。
+| 文档 | 代码 |
+|---|---|
+| [extensions.md](extensions.md) | [toy_extensions.py](toy_extensions.py) |
+| [swa-bounded-replay.md](swa-bounded-replay.md) | [toy_swa_bounded_replay.py](toy_swa_bounded_replay.py) |
+| [mega-mhc.md](mega-mhc.md) | [toy_mega_mhc.py](toy_mega_mhc.py) |
+| [engram-prefetch.md](engram-prefetch.md) | [toy_engram_prefetch.py](toy_engram_prefetch.py) |

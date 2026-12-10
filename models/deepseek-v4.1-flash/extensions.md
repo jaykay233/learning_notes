@@ -222,4 +222,8 @@ Reindex:
 - [x] FP4 KV 伪量化 round-trip
 - [x] Hierarchical Sparse Indexer 候选池
 
-仍建议另开的生产向题目：SWA Bounded Replay 精确公式、Mega-mHC 融合读写计数、Engram RDMA prefetch 时序（见 [`../deepinfer/swa-bounded-replay.md`](../deepinfer/swa-bounded-replay.md)）。
+生产向已展开：
+
+- [swa-bounded-replay.md](swa-bounded-replay.md)（交叉 [`../deepinfer/swa-bounded-replay.md`](../deepinfer/swa-bounded-replay.md)）
+- [mega-mhc.md](mega-mhc.md)
+- [engram-prefetch.md](engram-prefetch.md)

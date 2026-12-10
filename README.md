@@ -254,10 +254,16 @@ models/
 │   ├── mhc.md            # mHC（流形约束超连接）详解与伪代码
 │   └── mqa.md            # MQA / Attention Layer 详解
 ├── deepseek-v4.1-flash/
-│   ├── architecture.md   # V4.1-Flash：CED + CSA2 玩具前向讲解
-│   ├── extensions.md     # 视觉 / Engram / DSpark / FP4 / 层级 Indexer
-│   ├── toy_v41_flash.py  # CPU 可跑主干玩具
-│   └── toy_extensions.py # 上述扩展的可运行自检
+│   ├── architecture.md            # CED + CSA2 主干
+│   ├── extensions.md              # 视觉 / Engram / DSpark / FP4 / 层级 Indexer
+│   ├── swa-bounded-replay.md      # SWA 有界重放公式与代价
+│   ├── mega-mhc.md                # Single-Pass / Mega-mHC 激活流量
+│   ├── engram-prefetch.md         # Engram RDMA prefetch 时序
+│   ├── toy_v41_flash.py
+│   ├── toy_extensions.py
+│   ├── toy_swa_bounded_replay.py
+│   ├── toy_mega_mhc.py
+│   └── toy_engram_prefetch.py
 ├── deepinfer/
 │   ├── architecture.md   # DeepInfer 执行骨架与 YOCO 跨层 KV source / consumer
 │   ├── swa-bounded-replay.md # SWA 与主 KV 状态边界、重放窗口与近似来源
@@ -725,10 +731,12 @@ PDL 不消除 CPU launch；Dynamic Parallelism 不等同于 PDL
 
 | 文档 | 内容 |
 |---|---|
-| [architecture.md](models/deepseek-v4.1-flash/architecture.md) | CED 分界、CSA2 Full/Reindex/Reuse、SWA+稀疏双分支、与真实规模对照 |
-| [extensions.md](models/deepseek-v4.1-flash/extensions.md) | 视觉 unshuffle、Engram、DSpark、FP4 KV、Hierarchical Sparse Indexer |
-| [toy_v41_flash.py](models/deepseek-v4.1-flash/toy_v41_flash.py) | 主干玩具；`python3 models/deepseek-v4.1-flash/toy_v41_flash.py` |
-| [toy_extensions.py](models/deepseek-v4.1-flash/toy_extensions.py) | 扩展自检；`python3 models/deepseek-v4.1-flash/toy_extensions.py` |
+| [architecture.md](models/deepseek-v4.1-flash/architecture.md) | CED 分界、CSA2 Full/Reindex/Reuse、SWA+稀疏双分支 |
+| [extensions.md](models/deepseek-v4.1-flash/extensions.md) | 视觉 / Engram / DSpark / FP4 / 层级 Indexer |
+| [swa-bounded-replay.md](models/deepseek-v4.1-flash/swa-bounded-replay.md) | \(J_{exact}/J_{bounded}\)、\(L\cdot W\) vs \(W\) 代价 |
+| [mega-mhc.md](models/deepseek-v4.1-flash/mega-mhc.md) | Single-Pass 错位与 Mega-mHC \((n+1)d\) 读写 |
+| [engram-prefetch.md](models/deepseek-v4.1-flash/engram-prefetch.md) | hash 可提前、RDMA 与 block0 重叠 |
+| 玩具脚本 | `toy_v41_flash.py` / `toy_extensions.py` / `toy_swa_bounded_replay.py` / `toy_mega_mhc.py` / `toy_engram_prefetch.py` |
 
 ## DeepInfer
 
