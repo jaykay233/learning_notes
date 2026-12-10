@@ -177,3 +177,4 @@ decoder Full `m=1` 时槽数=16，与 token 对齐；Reindex 只改 top-k，不�
 | [swa-bounded-replay.md](swa-bounded-replay.md) | [toy_swa_bounded_replay.py](toy_swa_bounded_replay.py) |
 | [mega-mhc.md](mega-mhc.md) | [toy_mega_mhc.py](toy_mega_mhc.py) |
 | [engram-prefetch.md](engram-prefetch.md) | [toy_engram_prefetch.py](toy_engram_prefetch.py) |
+| [reference/reference.md](reference/reference.md) | `reference/`：HF 同拓扑随机初始化 + `verify_structure.py` |

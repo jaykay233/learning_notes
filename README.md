@@ -259,6 +259,10 @@ models/
 │   ├── swa-bounded-replay.md      # SWA 有界重放公式与代价
 │   ├── mega-mhc.md                # Single-Pass / Mega-mHC 激活流量
 │   ├── engram-prefetch.md         # Engram RDMA prefetch 时序
+│   ├── reference/                 # HF 结构对齐参考实现（随机初始化）
+│   │   ├── config.py / modules.py / attention.py / model.py
+│   │   ├── verify_structure.py
+│   │   └── reference.md
 │   ├── toy_v41_flash.py
 │   ├── toy_extensions.py
 │   ├── toy_swa_bounded_replay.py
@@ -335,7 +339,7 @@ models/
 | 目录 | 模型 | 主干注意力 | 残差 / 额外容量 | 备注 |
 |---|---|---|---|---|
 | `deepseek_v4/` | DeepSeek-V4 | MQA + CSA/HCA | **mHC** | 压缩稀疏检索 |
-| `deepseek-v4.1-flash/` | DeepSeek-V4.1-Flash | **CSA2 + SWA**（CED） | **mHC**（玩具版） | 精简 PyTorch toy；552B / 8B·16B active |
+| `deepseek-v4.1-flash/` | DeepSeek-V4.1-Flash | **CSA2 + SWA**（CED） | **mHC** | 玩具 + `reference/` 官方拓扑随机初始化；552B / 8B·16B active |
 | `deepinfer/` | DeepInfer / DeepSeek-V4.1-Flash runtime | YOCO 跨层 KV 共享 | CrossLayerRuntime | 离线执行骨架、source/consumer 映射 |
 | `glm-5.3/` | GLM-5.3 text | **MLA + DSA** | 单流 | 与 Flash 不是同一套 |
 | `glm-5.3-flash/` | GLM-5.3-Flash | **KDA + MLA**（hybrid） | **mHC** | `Glm5Next*` |
@@ -727,7 +731,7 @@ PDL 不消除 CPU launch；Dynamic Parallelism 不等同于 PDL
 
 ## DeepSeek-V4.1-Flash
 
-对照 Tech Report（CED + CSA2）的教学玩具，用来挖透结构再接 DeepInfer。
+对照 Tech Report（CED + CSA2）的教学玩具，以及与 HF `config.json` 同拓扑的随机初始化参考实现。
 
 | 文档 | 内容 |
 |---|---|
@@ -736,6 +740,7 @@ PDL 不消除 CPU launch；Dynamic Parallelism 不等同于 PDL
 | [swa-bounded-replay.md](models/deepseek-v4.1-flash/swa-bounded-replay.md) | \(J_{exact}/J_{bounded}\)、\(L\cdot W\) vs \(W\) 代价 |
 | [mega-mhc.md](models/deepseek-v4.1-flash/mega-mhc.md) | Single-Pass 错位与 Mega-mHC \((n+1)d\) 读写 |
 | [engram-prefetch.md](models/deepseek-v4.1-flash/engram-prefetch.md) | hash 可提前、RDMA 与 block0 重叠 |
+| [reference/reference.md](models/deepseek-v4.1-flash/reference/reference.md) | 40 层官方拓扑、`meta` 建图 + CPU smoke；不加载权重 |
 | 玩具脚本 | `toy_v41_flash.py` / `toy_extensions.py` / `toy_swa_bounded_replay.py` / `toy_mega_mhc.py` / `toy_engram_prefetch.py` |
 
 ## DeepInfer
