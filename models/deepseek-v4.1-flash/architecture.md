@@ -12,7 +12,7 @@
 小节：CED + CSA2 玩具前向
 知识点：encoder/decoder 分界、Full/Reindex/Reuse、SWA 与稀疏 global 双分支
 上次：deepseek_v4 的 CSA/HCA + mHC；deepinfer 的 YOCO source/consumer
-下次：extensions.md（视觉 / Engram / DSpark / FP4 / 层级 Indexer）
+下次：structure-walkthrough.md（40 层 + mHC/Engram/Index/SWA replay 会话总图）；extensions.md
 PTX：不适用
 ```
 
@@ -173,6 +173,7 @@ decoder Full `m=1` 时槽数=16，与 token 对齐；Reindex 只改 top-k，不�
 
 | 文档 | 代码 |
 |---|---|
+| [structure-walkthrough.md](structure-walkthrough.md) | （会话总图：层表 / mHC mixes / Engram gate / reuse·reindex / SWA replay） |
 | [extensions.md](extensions.md) | [toy_extensions.py](toy_extensions.py) |
 | [swa-bounded-replay.md](swa-bounded-replay.md) | [toy_swa_bounded_replay.py](toy_swa_bounded_replay.py) |
 | [mega-mhc.md](mega-mhc.md) | [toy_mega_mhc.py](toy_mega_mhc.py) |

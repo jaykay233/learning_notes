@@ -255,6 +255,7 @@ models/
 │   └── mqa.md            # MQA / Attention Layer 详解
 ├── deepseek-v4.1-flash/
 │   ├── architecture.md            # CED + CSA2 主干
+│   ├── structure-walkthrough.md   # 40 层会话总图：mHC / Engram / Index / SWA replay
 │   ├── extensions.md              # 视觉 / Engram / DSpark / FP4 / 层级 Indexer
 │   ├── swa-bounded-replay.md      # SWA 有界重放公式与代价
 │   ├── mega-mhc.md                # Single-Pass / Mega-mHC 激活流量
@@ -339,7 +340,7 @@ models/
 | 目录 | 模型 | 主干注意力 | 残差 / 额外容量 | 备注 |
 |---|---|---|---|---|
 | `deepseek_v4/` | DeepSeek-V4 | MQA + CSA/HCA | **mHC** | 压缩稀疏检索 |
-| `deepseek-v4.1-flash/` | DeepSeek-V4.1-Flash | **CSA2 + SWA**（CED） | **mHC** | 玩具 + `reference/` 官方拓扑随机初始化；552B / 8B·16B active |
+| `deepseek-v4.1-flash/` | DeepSeek-V4.1-Flash | **CSA2 + SWA**（CED） | **mHC** | 玩具 + 结构会话总图 + `reference/` 官方拓扑；552B / 8B·16B active |
 | `deepinfer/` | DeepInfer / DeepSeek-V4.1-Flash runtime | YOCO 跨层 KV 共享 | CrossLayerRuntime | 离线执行骨架、source/consumer 映射 |
 | `glm-5.3/` | GLM-5.3 text | **MLA + DSA** | 单流 | 与 Flash 不是同一套 |
 | `glm-5.3-flash/` | GLM-5.3-Flash | **KDA + MLA**（hybrid） | **mHC** | `Glm5Next*` |
@@ -736,6 +737,7 @@ PDL 不消除 CPU launch；Dynamic Parallelism 不等同于 PDL
 | 文档 | 内容 |
 |---|---|
 | [architecture.md](models/deepseek-v4.1-flash/architecture.md) | CED 分界、CSA2 Full/Reindex/Reuse、SWA+稀疏双分支 |
+| [structure-walkthrough.md](models/deepseek-v4.1-flash/structure-walkthrough.md) | 40 层会话总图：mHC mixes / Engram gate / reuse·reindex / SWA replay |
 | [extensions.md](models/deepseek-v4.1-flash/extensions.md) | 视觉 / Engram / DSpark / FP4 / 层级 Indexer |
 | [swa-bounded-replay.md](models/deepseek-v4.1-flash/swa-bounded-replay.md) | \(J_{exact}/J_{bounded}\)、\(L\cdot W\) vs \(W\) 代价 |
 | [mega-mhc.md](models/deepseek-v4.1-flash/mega-mhc.md) | Single-Pass 错位与 Mega-mHC \((n+1)d\) 读写 |
