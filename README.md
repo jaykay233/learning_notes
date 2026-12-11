@@ -4,7 +4,7 @@ AI 编译器、GPU 编程、推理系统与模型架构的学习笔记，按主�
 
 | 目录 | 侧重 |
 |---|---|
-| [`models/`](models/) | 模型架构（DeepSeek / GLM / Kimi / Qwen / MiMo HySparse / Hunyuan Hy4 / Inkling 2 Mini（looped）…） |
+| [`models/`](models/) | 模型架构（DeepSeek / GLM / Kimi / Qwen / MiMo / MiMiMo / Hunyuan Hy4 / Inkling 2 Mini（looped）…） |
 | [`ascend-ai-compiler/`](ascend-ai-compiler/) | 昇腾版 AI 编译器 / 部署讲义（CANN、ATC、GE、om） |
 | [`ascendc/`](ascendc/) | AscendC 算子：**CPU 孪生**环境 + `add_custom`（macOS 用 Colima） |
 | [`operators/`](operators/) | 算子开发：从建模、正确性到性能与交付；含 Triton/Gluon、FlashMLA/FlashKDA、官方 FlashAttention varlen/paged KV，以及 DeepSelect 阈值式精确 TopK 读码 |
@@ -294,6 +294,8 @@ models/
 ├── mimo-hysparse/
 │   ├── block-sparse-attention.md # HySparse：Q'、Top-K KV block、SWA 双分支与 causal mask
 │   └── block_gather_trace.py     # block gather、mask 与 SWA 交集的可运行 trace
+├── mimo-mimimo/
+│   └── architecture.md   # MiMiMo：HySparse2 + expert-tied loop（~700B 研究）
 ├── hy4-preview/
 │   └── architecture.md   # Hunyuan Hy4 Preview：Gated DSA + IndexCache、MoE、iHC
 └── inkling-2-mini/
@@ -348,6 +350,7 @@ models/
 | `qwen-3.8/` | Qwen3.8-2.4T-A95B | **GDN + Gated GQA** | 单流 | **无 QSA / 无 PLE** |
 | `qwen3.8-flash-next/` | Qwen3.8-Flash-Next | **GDN + QSA** | **HC 4 路 + PLE ~51B** | `qwen4_exp`；≠ 旧 Qwen3-Next-80B |
 | `mimo-v2.6-flash/` | MiMo-V2.6-Flash | **SWA + GA** | Sparse MoE，309B / 15B active | 原生文本、图像、视频、音频；带 MTP |
+| `mimo-mimimo/` | MiMiMo（研究） | **HySparse2 + expert-tied loop** | ~700B / ~24B active | L2–23 再跑一遍，只共享 experts；无公开权重 |
 | `hy4-preview/` | Hunyuan Hy4 Preview | **Gated DSA + IndexCache** | **iHC 4 路** | 770B / 49B active；256 routed + 1 shared；带 MTP |
 | `inkling-2-mini/` | Inkling 2 Mini | **GQA 24:8，local:global = 5:1** | **深度残差 AttnRes + 跨 pass 门控** | 26.4B / 3.4B active；**24 份权重跑 48 次应用**；1M 上下文 |
 
@@ -810,6 +813,14 @@ Qwen4 架构预览（`qwen4_exp`）：GDN + **QSA**，**Gated Residual（HC×4�
 
 - **QSA**：先 top-k **block** → `expand_blocks` 成 token index → 读**原始** K/V；未满 4-token 尾巴强制并入。
 - **PLE**：预训练学好的查表（非 token emb 拷贝）；推理冻结，可放 host；hash = 乘数 + XOR + 素数模。
+
+## MiMiMo（HySparse2 expert-tied loop）
+
+研究披露（arXiv:2612.13385），不是可下载的 MiMo 卡。~700B HySparse2 上对 self-decoder L2–23 再跑一遍；两遍只共享 experts（+0.74% 参数），对照 depth upcycling（+38%）。
+
+| 文档 | 内容 |
+|---|---|
+| [architecture.md](models/mimo-mimimo/architecture.md) | 与 MiMo 产品边界、三种 loop、伪代码、SFT 数字、和 Inkling 对照 |
 
 ---
 

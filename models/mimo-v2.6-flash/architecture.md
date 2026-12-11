@@ -165,6 +165,10 @@ MiMo-V2.6-Flash 有 256 个 routed experts，每个 token 激活其中 8 个。�
 - **窗口大小不是上下文上限**：SWA 窗口是 128；模型整体上下文上限为 1M，长距离信息由 GA 层提供全局路径。
 - **MTP 不属于额外 48 层主干**：它是独立的草稿解码路径。
 
+## 相关
+
+- **MiMiMo**（研究，非本卡）：HySparse2 + expert-tied loop，见 [`../mimo-mimimo/architecture.md`](../mimo-mimimo/architecture.md)。
+
 ## 来源
 
 - [XiaomiMiMo/MiMo-V2.6-Flash-RL 模型卡](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL)

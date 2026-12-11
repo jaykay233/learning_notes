@@ -231,3 +231,4 @@ def forward(x):
 - Deep Equilibrium Models（Bai et al., 2019）：不动点 + 隐式微分
 - ALBERT（Lan et al., 2019）：跨层参数共享的早期工程验证
 - recurrent-depth / looped LM 一脉（Ouro / LoopLM 等）：把循环深度用在生成模型上
+- MiMiMo（Xiaomi，2026）：~700B HySparse2 上 expert-tied loop（只共享 MoE experts）；见 [`../mimo-mimimo/architecture.md`](../mimo-mimimo/architecture.md)
