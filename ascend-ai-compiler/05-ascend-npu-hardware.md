@@ -123,4 +123,6 @@ DMA 同时把下一块数据搬进缓冲 B
 3. AI Core 与 AI CPU 拆分对「不支持的 op」意味着什么？  
 4. Latency hiding 失败时，用户侧可能看到什么现象？
 
+AI Core 内部的 AIC、AIV、L1、L0A/L0B/L0C、Scalar 和搬运通路见 [20](./20-aicore-internals.md)。
+
 下一讲：[06](./06-environment-setup.md)

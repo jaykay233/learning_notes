@@ -22,7 +22,7 @@
 
 | 原课条目 | 课件 | 状态 |
 |---|---|---|
-| NPU 结构、DMA、局部存储 | [05-ascend-npu-hardware.md](./05-ascend-npu-hardware.md) 🔧 昇腾 AI Core/UB 等 | ✅ |
+| NPU 结构、DMA、局部存储 | [05-ascend-npu-hardware.md](./05-ascend-npu-hardware.md) 🔧 昇腾 AI Core/UB 等；细读见 [20-aicore-internals.md](./20-aicore-internals.md) | ✅ |
 | WSL2+Docker + 工具链 | [06-environment-setup.md](./06-environment-setup.md) 🔧 Linux/Docker+CANN | ✅ |
 | Lab2：ResNet50 CPU/NPU | [labs/lab2-resnet50.md](./labs/lab2-resnet50.md) | ✅ |
 

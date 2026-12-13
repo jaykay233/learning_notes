@@ -54,6 +54,8 @@ cmake -B build -DRUN_MODE=cpu -DSOC_VERSION=Ascend910B1
 
 旧文档里的 `CMAKE_ASC_ARCHITECTURES=dav-2201` 对应 910B 一代；本示例 `run.sh` 用 `-v Ascend910B1`。
 
+AI Core 内部的 AIC、AIV、片上存储和搬运通路见 [20 · AI Core 内部](../ascend-ai-compiler/20-aicore-internals.md)。910B1 有 24 个 AI Core，对应 24 个 AIC 和 48 个 AIV。
+
 ---
 
 ## 2. Linux 上装环境（CPU 调测最小集）

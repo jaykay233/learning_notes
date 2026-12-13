@@ -17,6 +17,7 @@
 | **LLM** | [15](./15-attention-on-npu.md) → [16](./16-kv-cache.md) → [17](./17-qwen-quant-deploy.md) → [Lab6](./labs/lab6-chatbot.md) |
 | **求职** | [18](./18-interview-career.md) |
 | **补充专题** | [19](./19-onnx-graph-optimization-and-mlir.md)：ONNX 自定义图优化、MLIR 关系与 round-trip 边界 |
+| **硬件细读** | [20](./20-aicore-internals.md)：AIC / AIV、L1、L0A/L0B/L0C、Scalar、MTE 与 FixPipe |
 
 ## 文件树
 
@@ -43,6 +44,7 @@ ascend-ai-compiler/
 ├── 17-qwen-quant-deploy.md
 ├── 18-interview-career.md
 ├── 19-onnx-graph-optimization-and-mlir.md
+├── 20-aicore-internals.md
 └── labs/
     ├── lab1-redundant-op-pass.md
     ├── lab2-resnet50.md

@@ -63,6 +63,15 @@
 | **msame** | （工具名） | 官方常用的 om 快速推理/验证工具 |
 | **UB** | Unified Buffer | 统一缓冲（AI Core 片上缓冲；代际细节以文档为准） |
 | **AI Core** | AI Core | 昇腾主计算核（含 Cube/Vector 等） |
+| **AIC** | AI Cube | 分离模式下的矩阵计算核，内部有 Cube 与独立 Scalar |
+| **AIV** | AI Vector | 分离模式下的向量计算核，内部有 Vector 与独立 Scalar |
+| **L1 Buffer** | L1 Buffer | AIC 内的片上中转存储，供 Cube 暂存矩阵块 |
+| **L2 Cache** | L2 Cache | AI Core 之外的缓存，搬运单元读写 Global Memory 时经过它 |
+| **L0A / L0B / L0C** | L0A / L0B / L0C Buffer | Cube 的左矩阵、右矩阵，以及结果和中间累加值 |
+| **Scalar** | Scalar Unit | 核内调度单元，负责流程控制并向下发射指令 |
+| **MTE1 / MTE2 / MTE3** | Memory Transfer Engine | 片上搬运单元：L1 到 L0、GM 到片上、Unified Buffer 回到 GM |
+| **FixPipe** | FixPipe | AIC 内把 L0C 结果搬到 GM 或 L1 的硬件单元，可随路量化、激活和转换格式 |
+| **Fixpipe Buffer** | Fixpipe Buffer | 存放 FixPipe 随路量化和 ReLU 参数的片上存储 |
 | **AI CPU** | AI CPU | 处理部分不适合 AI Core 的算子/控制 |
 | **soc_version** | SoC version | 芯片型号标识（ATC 必填类参数） |
 | **PTQ** | Post-Training Quantization | 训练后量化 |

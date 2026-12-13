@@ -27,7 +27,7 @@ AI 编译器、GPU 编程、推理系统与模型架构的学习笔记，按主�
 ascend-ai-compiler/          # 原「AI 编译器」课 → 昇腾 CANN 全量改写
 ├── 00-syllabus-checklist.md
 ├── glossary.md
-├── 01 … 18
+├── 01 … 20
 ├── labs/lab1…lab6
 └── codes/lab1/              # Lab1：inputs / expected / Pass / MLIR 工具
 ascendc/                     # AscendC CPU 孪生（Colima + CANN 9.x）
@@ -313,11 +313,12 @@ models/
 - [00-syllabus-checklist.md](ascend-ai-compiler/00-syllabus-checklist.md)
 - [glossary.md](ascend-ai-compiler/glossary.md)（缩写英中对照）
 - [19-onnx-graph-optimization-and-mlir.md](ascend-ai-compiler/19-onnx-graph-optimization-and-mlir.md)（ONNX graph pass、MLIR 分层与 round-trip 边界）
+- [20-aicore-internals.md](ascend-ai-compiler/20-aicore-internals.md)（AIC / AIV、L1、L0A/L0B/L0C、Scalar、MTE 与 FixPipe）
 
 | 阶段 | 内容 |
 |---|---|
 | 基础 | C++ 基石、编译器概论、MLIR Dialect/Pass、Lab1 |
-| 硬件环境 | 昇腾存储层次、CANN 环境、Lab2 ResNet50 |
+| 硬件环境 | 昇腾存储层次、AI Core 内部结构、CANN 环境、Lab2 ResNet50 |
 | CANN | 工作流、Parser、GE、AOE/内存调度、Lab3 ONNX→om |
 | 量化性能 | INT8、校准、Lab4、Profiling |
 | CV / LLM | YOLO+Stream、Attention、KV、Qwen、Lab5/6 |
