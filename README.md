@@ -99,7 +99,8 @@ modern-gpu-programming-for-mlsys/  # MLSys GPU 编程课程笔记
 ├── 21-flash-attention.md
 ├── 22-roofline-and-course-completion.md
 ├── 23-benchmarking-timing-boundary.md
-└── 24-kernel-launch-pdl-and-dynamic-parallelism.md
+├── 24-kernel-launch-pdl-and-dynamic-parallelism.md
+└── 25-blackwell-dual-die-l2-and-mbarrier-scope.md
 quantization/                # LLM 低比特量化与推理系统
 └── 01-qoq-w4a8kv4.md       # QoQ / QServe：W4A8KV4、重排与 SmoothAttention
 cuda-graph/                  # CUDA Graph 基础、SGLang 与 VMM
@@ -375,6 +376,8 @@ models/
 | GPU 通信提交 / Proxy / GDAKI / GPI | [communication/01](communication/01-proxy-gdaki-gpi.md) |
 | MoE 训练 / MoK / pull-push / buffer | [communication/02](communication/02-mok-scheduling-and-buffers.md) |
 | MoK megakernel / 任务表 / CLC 抢活 / 专家行段映射 | [communication/29](communication/29-mok-moe-task-graph-and-grouped-gemm.md) |
+| 通算融合 Producer 通信 / NVSHMEM / quiet 与 signal | [communication/48](communication/48-fused-comm-producer-nvshmem-quiet-signal.md) |
+| Green Context SM 划分 / cooperative launch / 通信窗口驻留 / cluster 与 GPC | [communication/49](communication/49-green-context-cooperative-cluster-residency.md) |
 | MoK count·pad·schedule / 交错排位 / 行语义三次变化 | [communication/30](communication/30-mok-count-pad-schedule-dataflow.md) |
 | MoK dispatch·combine 方向 / pull vs push / 写冲突消除 | [communication/31](communication/31-mok-dispatch-combine-direction.md) |
 | RDMA 面试题 / kernel bypass·MR·QP 状态机·PFC·DCQCN·排障 | [communication/32](communication/32-rdma-interview-questions.md) |
@@ -454,6 +457,7 @@ models/
 | MLIR / Operation 树 / Toy Dialect / Pass | [mlir-tutorial/README.md](mlir-tutorial/README.md) |
 | GPU layout / Tensor Core / WGMMA / TMEM | [modern-gpu-programming-for-mlsys/README.md](modern-gpu-programming-for-mlsys/README.md) |
 | CUDA kernel launch / PDL / Dynamic Parallelism | [24-kernel-launch-pdl-and-dynamic-parallelism.md](modern-gpu-programming-for-mlsys/24-kernel-launch-pdl-and-dynamic-parallelism.md) |
+| Blackwell 双 die L2 / mbarrier 与 `__syncwarp` 范围 | [25-blackwell-dual-die-l2-and-mbarrier-scope.md](modern-gpu-programming-for-mlsys/25-blackwell-dual-die-l2-and-mbarrier-scope.md) |
 | LLM 量化 / W4A8KV4 / QoQ / KV4 / SmoothAttention | [quantization/01-qoq-w4a8kv4.md](quantization/01-qoq-w4a8kv4.md) |
 | torch.compile / Dynamo / FX / AOTAutograd / Dispatcher / make_fx | [01](torch_compile/01-dynamo-and-fx.md)、[02](torch_compile/02-aot-autograd.md)、[03 · Dispatcher/Mode](torch_compile/03-dispatcher-and-modes.md)、[04 · make_fx 内部](torch_compile/04-make-fx-internals.md) |
 | PyTorch 训练：autograd / TP-SP-DP-EP / 数据随机性 / SLURM | [training/README.md](training/README.md) |
@@ -723,6 +727,8 @@ PDL 不消除 CPU launch；Dynamic Parallelism 不等同于 PDL
 | [27-deepep-ep-train-infer-and-backward-dual.md](communication/27-deepep-ep-train-infer-and-backward-dual.md) | 主路径=EP（推理/训练）；PP/Engram/CP=实验旁路；反传=dispatch↔combine 对偶，复用 handle，无内置 autograd |
 | [28-deepep-eplb-logical-physical-expert-map.md](communication/28-deepep-eplb-logical-physical-expert-map.md) | EPLB：DeepEP 只认物理槽整除；框架 logical→physical + 冗余副本 + 搬权重；DeepSeek/SGLang/vLLM |
 | [29-mok-moe-task-graph-and-grouped-gemm.md](communication/29-mok-moe-task-graph-and-grouped-gemm.md) | MoK 计算编排：任务表公式与数值、grid 上界 vs 真实 cluster、CLC `try_cancel` 抢活与 drain、`compute_cluster_idx`→(expert,row block,col block) 走查、五个计数器的 `required_count`、bwd replay；附 CPU 复算脚本 |
+| [48-fused-comm-producer-nvshmem-quiet-signal.md](communication/48-fused-comm-producer-nvshmem-quiet-signal.md) | 通算融合里 Producer 承担通信、NVSHMEM 本地与远端寻址，以及 quiet 与 signal 的完成语义 |
+| [49-green-context-cooperative-cluster-residency.md](communication/49-green-context-cooperative-cluster-residency.md) | Green Context 的 SM 划分与对齐、Cooperative Launch、单次通信窗口内的 persistent，以及 `clusterDim=2` 与同一 GPC |
 
 ## DeepSeek-V4
 

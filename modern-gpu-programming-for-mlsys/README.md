@@ -38,6 +38,7 @@ pipeline、TMA 异步搬运和 Roofline 性能分析展开的内容，重点关�
 | [22-roofline-and-course-completion.md](22-roofline-and-course-completion.md) | `chapter_performance` 的 arithmetic intensity、B200 ridge point、GEMM / materialized attention / Flash prefill / decode 的瓶颈分类、完整 Roofline 脚本，以及教材正文 Parts I-IV 的课程收束 |
 | [23-benchmarking-timing-boundary.md](23-benchmarking-timing-boundary.md) | `appendix/benchmarking_gpu_kernels` 的计时边界、CUDA event 与 synchronized host timer 的差异、完整边界对比脚本和 dry-run 验证 |
 | [24-kernel-launch-pdl-and-dynamic-parallelism.md](24-kernel-launch-pdl-and-dynamic-parallelism.md) | CUDA host launch、GPU dispatch、PDL 与 Dynamic Parallelism 的边界、完整 CUDA 示例、同步契约与执行 trace |
+| [25-blackwell-dual-die-l2-and-mbarrier-scope.md](25-blackwell-dual-die-l2-and-mbarrier-scope.md) | die 的含义、B200 双 die 上的 L2 物理分布，以及 mbarrier 参与范围与 `__syncwarp` 的区别 |
 
 ## 当前进度
 
