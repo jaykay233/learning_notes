@@ -8,7 +8,7 @@
 小节：通信与计算放在同一个 kernel 时的角色分工
 知识点：Producer 为什么可以承担通信、NVSHMEM 对本地与远端的寻址、quiet 与 signal 的完成语义
 上次：Blackwell 双 die L2，以及 mbarrier 与 __syncwarp 的范围
-下次：Green Context 的 SM 划分，以及通信 kernel 的驻留范围
+下次：put、get、quiet 与 signal 的完整例子，见 [50-nvshmem-put-get-quiet-signal-example.md](50-nvshmem-put-get-quiet-signal-example.md)
 PTX：无单一指令；完成语义对应 NVSHMEM quiet / signal，以及 DeepEP 的到达标志
 ```
 

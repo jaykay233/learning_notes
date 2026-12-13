@@ -377,6 +377,7 @@ models/
 | MoE 训练 / MoK / pull-push / buffer | [communication/02](communication/02-mok-scheduling-and-buffers.md) |
 | MoK megakernel / 任务表 / CLC 抢活 / 专家行段映射 | [communication/29](communication/29-mok-moe-task-graph-and-grouped-gemm.md) |
 | 通算融合 Producer 通信 / NVSHMEM / quiet 与 signal | [communication/48](communication/48-fused-comm-producer-nvshmem-quiet-signal.md) |
+| NVSHMEM put / get / quiet / signal 完整例子 | [communication/50](communication/50-nvshmem-put-get-quiet-signal-example.md) |
 | Green Context SM 划分 / cooperative launch / 通信窗口驻留 / cluster 与 GPC | [communication/49](communication/49-green-context-cooperative-cluster-residency.md) |
 | MoK count·pad·schedule / 交错排位 / 行语义三次变化 | [communication/30](communication/30-mok-count-pad-schedule-dataflow.md) |
 | MoK dispatch·combine 方向 / pull vs push / 写冲突消除 | [communication/31](communication/31-mok-dispatch-combine-direction.md) |
@@ -728,6 +729,7 @@ PDL 不消除 CPU launch；Dynamic Parallelism 不等同于 PDL
 | [28-deepep-eplb-logical-physical-expert-map.md](communication/28-deepep-eplb-logical-physical-expert-map.md) | EPLB：DeepEP 只认物理槽整除；框架 logical→physical + 冗余副本 + 搬权重；DeepSeek/SGLang/vLLM |
 | [29-mok-moe-task-graph-and-grouped-gemm.md](communication/29-mok-moe-task-graph-and-grouped-gemm.md) | MoK 计算编排：任务表公式与数值、grid 上界 vs 真实 cluster、CLC `try_cancel` 抢活与 drain、`compute_cluster_idx`→(expert,row block,col block) 走查、五个计数器的 `required_count`、bwd replay；附 CPU 复算脚本 |
 | [48-fused-comm-producer-nvshmem-quiet-signal.md](communication/48-fused-comm-producer-nvshmem-quiet-signal.md) | 通算融合里 Producer 承担通信、NVSHMEM 本地与远端寻址，以及 quiet 与 signal 的完成语义 |
+| [50-nvshmem-put-get-quiet-signal-example.md](communication/50-nvshmem-put-get-quiet-signal-example.md) | 2 个 PE 上的 put、quiet、signal、wait 与 get：完整程序、逐步数值、本地复算和预期输出 |
 | [49-green-context-cooperative-cluster-residency.md](communication/49-green-context-cooperative-cluster-residency.md) | Green Context 的 SM 划分与对齐、Cooperative Launch、单次通信窗口内的 persistent，以及 `clusterDim=2` 与同一 GPC |
 
 ## DeepSeek-V4
