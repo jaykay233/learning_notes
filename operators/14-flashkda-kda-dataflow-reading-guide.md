@@ -1341,6 +1341,424 @@ python3 operators/code/flashkda/kda_scalar_trace.py
 5. 代码中有 TMA、warp specialization，就能推断有 cluster / PDL / TMEM 吗？
    - **答：** 不能。当前路径明确有 TMA 与 K2 warp roles，但没有看到多-CTA cluster、PDL 或 tcgen05/TMEM 使用。
 
+## 公式怎么记：忘、改、读，以及分块的 6 步
+
+### 本次讲解位置
+
+```text
+章节：算子开发 / 状态空间与线性注意力算子
+小节：FlashKDA 公式的记忆顺序
+知识点：逐 token 的忘、改、读；token 形式与分块形式的分工；四个衰减张量落在分块的哪一步；一块计算的 6 步公式
+上次：U 的残差修正、单位下三角系统，以及 K1/K2 数据流
+下次：逐段映射 K2 中 4 个 MMA warps 的 16×16 tile
+PTX：本节为公式记忆与数据流，不涉及单条 PTX 指令
+```
+
+### 为什么现在讲这个
+
+逐 token 公式、gate 前缀和、四种 Q/K 变换和三角系统已经分别写过。后面读 K2 的 16×16 tile 时，需要先能按固定顺序说出一块计算从哪一步走到哪一步，以及 `K_decay`、`Q_decay`、`K_inv`、`K_restored` 各自进入哪几步。这一节把同一套公式收成可复述的顺序，记号沿用本文的状态布局 `[V, K]` 和 base-2 衰减。
+
+### 1. 先记三个动作
+
+每个 head 有一块状态 `S`，形状 `[V, K]`。来一个 token，按这个顺序做：
+
+1. **忘**：每个 Key 列乘自己的保留比例 `2^{g_act}`。
+
+```math
+D_t=\operatorname{diag}\!\left(2^{\boldsymbol g_{\mathrm{act},t}}\right),\qquad \bar S_t=S_{t-1}D_t
+```
+
+2. **改**：用当前 Key 从衰减后的状态里读出预测值，和真实 Value 比较，把差额沿当前 Key 写回去。
+
+```math
+p_t=\bar S_t k_t,\qquad e_t=v_t-p_t,\qquad u_t=\beta_t e_t,\qquad S_t=\bar S_t+u_t k_t^{\mathsf T}
+```
+
+3. **读**：用缩放后的 Query 读更新后的状态。
+
+```math
+o_t=S_t(\alpha q_t)
+```
+
+一句话：**先按 Key 列忘掉一部分，再把读出来的值和目标值之差写回去，最后用 Query 读。**
+
+进入这三步之前，输入做四件准备：
+
+| 准备 | 公式 | 作用 |
+| --- | --- | --- |
+| gate 激活 | `g_act = lower_bound · log2(e) · σ(exp(A_log) · (g + dt_bias))` | 得到 base-2 对数域的衰减，保留比例是 `2^{g_act}` |
+| 写入强度 | `β = σ(β_logit)` | 决定这次残差写多少 |
+| L2 归一化 | `q` 和 `k` 各自除以 `sqrt(||x||^2 + 1e-6)` 这一量级的范数 | 规范向量长度 |
+| Query 缩放 | `α` 对应 API 的 `scale` | 乘在读出用的 Query 上 |
+
+论文里状态常写成 `R^{K×V}`，衰减乘在左侧，读出写成 `S^T q`。本文存储布局是它的转置 `[V, K]`，所以衰减乘在右侧，读出写成 `S (α q)`。两种写法算的是同一块记忆。
+
+自然指数和 base-2 的对应关系是：自然对数域的累计值 `ℓ` 满足 `e^ℓ = 2^{ℓ log2(e)}`。实现用 `exp2`，笔记里的累计 gate 已经换到 base-2。
+
+### 2. token 形式和分块形式各管什么
+
+token 形式是定义：第 `t` 步使用第 `t-1` 步刚写完的状态，顺序是 `S_0 → S_1 → S_2 → …`。decode 一次处理一个新 token 时，按这个顺序计算。
+
+分块形式计算同一件事。FlashKDA v1 把序列切成每块 `C=16` 个 token：
+
+| | token 形式 | 分块形式 |
+| --- | --- | --- |
+| 计算单位 | 1 个 token | 16 个 token |
+| 状态何时更新 | 每个 token 更新一次 | 每块结束时得到 `S_new`，块内用矩阵一次算完 |
+| 块内依赖 | 后一个 token 使用前一个 token 更新后的状态 | 收进严格下三角的 `L`，再由 `INV=(I+L)^{-1}` 一次解出 |
+| 块间关系 | 状态按 token 传递 | 下一块的入口状态等于上一块的 `S_new` |
+| 结果 | 定义本身 | 与逐步递推相同，输出按 token 对齐 |
+
+块内的 16 次秩一更新改写成矩阵乘。块与块之间仍然按状态顺序推进。K1 按 head 和 chunk 并行准备与入口状态无关的量；K2 按 sequence 和 head 逐块使用入口状态。
+
+### 3. 四个衰减张量分别进哪几步
+
+块内先算前缀和 `G_t = sum_{τ=0..t} g_act,τ`，再把衰减乘到 Q/K 上。四个名字按衰减走到的位置区分：
+
+| 名字 | 乘的是 | 衰减区间 | 进入的步骤 |
+| --- | --- | --- | --- |
+| `K_decay` | 归一化后的 Key | 块入口到当前位置，含当前位置 | 构造 `L`；用入口状态做预测 |
+| `Q_decay` | 已乘 `scale` 的 Query | 块入口到当前位置，含当前位置 | 构造 `Mqk`；用入口状态读出输出的历史部分 |
+| `K_inv` | 归一化后的 Key | 除掉块入口到当前位置的累计衰减 | 构造 `L` 和 `Mqk`，与前两项相乘后留下两个位置之间的相对衰减 |
+| `K_restored` | 归一化后的 Key | 当前位置写入之后到块末尾 | 把本块写入推进到块末状态 |
+
+```math
+\begin{aligned}
+(K_{\mathrm{decay}})_{t,j}&=K_{t,j}\,2^{G_{t,j}},\\
+(Q_{\mathrm{decay}})_{t,j}&=\alpha Q_{t,j}\,2^{G_{t,j}},\\
+(K_{\mathrm{inv}})_{t,j}&=K_{t,j}\,2^{-G_{t,j}},\\
+(K_{\mathrm{restored}})_{t,j}&=K_{t,j}\,2^{g_{\mathrm{total},j}-G_{t,j}}.
+\end{aligned}
+```
+
+记法：**decay 带到当前位置，inv 除掉当前位置，restored 带到块尾。** `K_decay` 与 `K_inv` 的转置相乘，留下 `2^{G_t-G_s}`。`K_inv` 是逐元素的逆累计衰减，和三角逆 `INV` 是两个量。
+
+`K_inv` 在 K1 内部用于构造 `L`、`Mqk` 和 `K_restored`。交给 K2 的 workspace 保存 `K_decay`、`Q_decay`、`K_restored`、`g_total`、`INV` 和 `Mqk`。
+
+### 4. 一块计算的 6 步
+
+一块从入口状态 `S` 走到输出 `O` 和 `S_new`，按下面 6 步。
+
+**第 1 步：累积衰减，生成四个张量。**
+
+```math
+G_{t,j}=\sum_{\tau=0}^{t}g_{\mathrm{act},\tau,j},\qquad g_{\mathrm{total},j}=G_{C-1,j}
+```
+
+然后按上一节的四个公式得到 `K_decay`、`Q_decay`、`K_inv`、`K_restored`。尾块里无效位置的激活后 gate 为 0，对应保留比例 1。
+
+**第 2 步：构造 `L` 和 `Mqk`。**
+
+```math
+\beta_t=\sigma(\beta_{\mathrm{logit},t})
+```
+
+```math
+L=\operatorname{diag}(\boldsymbol\beta)\,\operatorname{tril}\!\left(K_{\mathrm{decay}}K_{\mathrm{inv}}^{\mathsf T},-1\right)
+```
+
+```math
+M_{qk}=\operatorname{tril}\!\left(Q_{\mathrm{decay}}K_{\mathrm{inv}}^{\mathsf T},0\right)
+```
+
+`L` 只保留严格下三角，记录更早写入对当前残差的影响。`Mqk` 保留含对角线的下三角，记录本块内 Query 对当前及更早写入的读取系数。
+
+**第 3 步：求三角逆。**
+
+```math
+\mathrm{INV}=(I+L)^{-1}
+```
+
+`I+L` 是单位下三角矩阵。当前实现把 16×16 分成两个 8×8 对角块，在 FP32 里做前代，再用矩阵乘合并非对角块。
+
+**第 4 步：残差，再得到写入 `U`。**
+
+```math
+\widetilde V=\operatorname{diag}(\boldsymbol\beta)\left(V-K_{\mathrm{decay}}S^{\mathsf T}\right),\qquad U=\mathrm{INV}\,\widetilde V
+```
+
+`V - K_decay S^T` 是真实 Value 减去入口状态对衰减后 Key 的预测。乘上 `β` 得到 `Ṽ`，它扣掉的是入口状态的预测。左乘 `INV` 之后，`U` 再扣掉本块内更早写入带来的预测，才是实际写入量。
+
+**第 5 步：计算输出。**
+
+```math
+O=Q_{\mathrm{decay}}S^{\mathsf T}+M_{qk}U
+```
+
+第一项用衰减后的 Query 读取入口状态。第二项用本块的因果分数读取第 4 步的写入。`Mqk` 的下三角使位置 `t` 读取位置 `s≤t` 的写入。
+
+**第 6 步：更新块末状态。**
+
+```math
+\Delta S=\left(K_{\mathrm{restored}}^{\mathsf T}U\right)^{\mathsf T},\qquad S_{\mathrm{new}}=S\operatorname{diag}\!\left(2^{\boldsymbol g_{\mathrm{total}}}\right)+\Delta S
+```
+
+入口状态按 Key 列乘整块保留比例 `2^{g_total}`，再加上已经推进到块尾的本块写入。`S_new` 作为下一块的入口状态。
+
+对应到实现：第 1 到第 3 步由 K1 完成，并把 `K_decay`、`Q_decay`、`K_restored`、`g_total`、`INV`、`Mqk` 写入 workspace。第 4 到第 6 步由 K2 使用入口状态完成。
+
+回忆顺序：**四件准备 → 忘、改、读 → 四个衰减名字及其步骤 → 上面 6 步。**
+
+### 5. 用已有的两 token 数字把 6 步走完
+
+沿用前文的手算形状：`K=V=1`，两个 token，`Q=K=[1,1]`，`V=[3,4]`，入口状态 `S=[2]`，激活后的 gate 为 `[-1,-1]`，beta logit 为 `[0,0]`，`scale=1`。这是教学形状，kernel 仍使用 `CHUNK=16`、`K=V=128`。
+
+第 1 步：`β=[0.5, 0.5]`，`G=[-1,-2]`，`g_total=-2`。
+
+| token | `2^G` | `2^{-G}` | `K_decay` | `Q_decay` | `K_inv` | `K_restored` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0.5 | 2 | 0.5 | 0.5 | 2 | 0.5 |
+| 1 | 0.25 | 4 | 0.25 | 0.25 | 4 | 1 |
+
+第 2 步：
+
+```math
+K_{\mathrm{decay}}K_{\mathrm{inv}}^{\mathsf T}=\begin{bmatrix}1&2\\0.5&1\end{bmatrix},\quad L=\begin{bmatrix}0&0\\0.25&0\end{bmatrix},\quad M_{qk}=\begin{bmatrix}1&0\\0.5&1\end{bmatrix}
+```
+
+`L` 的 `0.25` 来自 `β_1 · 0.5 · 2`，并去掉了对角线。
+
+第 3 步：
+
+```math
+\mathrm{INV}=\begin{bmatrix}1&0\\-0.25&1\end{bmatrix}
+```
+
+第 4 步：入口预测是 `[1, 0.5]`，残差是 `[2, 3.5]`，乘 `β` 后 `Ṽ=[1, 1.75]`。
+
+```math
+U=\begin{bmatrix}1&0\\-0.25&1\end{bmatrix}\begin{bmatrix}1\\1.75\end{bmatrix}=\begin{bmatrix}1\\1.5\end{bmatrix}
+```
+
+第 5 步：入口状态的读出是 `[1, 0.5]`，本块写入的贡献是 `[1, 2]`，输出是 `[2, 2.5]`。
+
+第 6 步：块末写入贡献是 `0.5·1 + 1·1.5 = 2`，入口状态衰减后是 `2·2^{-2}=0.5`，所以 `S_new=2.5`。
+
+同一组数字按 token 形式逐步计算，两个输出仍是 `2` 和 `2.5`，结束状态仍是 `2.5`。分块的 6 步与逐 token 的忘、改、读对齐到同一组结果。
+
+### 6. 完整可运行示例
+
+脚本 `operators/code/flashkda/kda_six_step_trace.py` 只使用 Python 标准库，按 6 步打印中间量，并同时跑逐 token 递推。
+
+```python
+#!/usr/bin/env python3
+"""Print the six chunk steps of the FlashKDA teaching trace.
+
+The numbers match operators/code/flashkda/kda_scalar_trace.py:
+K=V=1, two tokens, already-activated base-2 gates. This shape is for
+hand calculation. The kernel itself uses CHUNK=16 and K=V=128.
+"""
+from math import exp
+from typing import List, Sequence
+
+Matrix = List[List[float]]
+
+
+def transpose(a: Matrix) -> Matrix:
+    return [list(row) for row in zip(*a)]
+
+
+def matmul(a: Matrix, b: Matrix) -> Matrix:
+    bt = transpose(b)
+    return [[sum(x * y for x, y in zip(row, col)) for col in bt] for row in a]
+
+
+def lower_triangle(a: Matrix, include_diagonal: bool) -> Matrix:
+    return [
+        [
+            value if (j <= i if include_diagonal else j < i) else 0.0
+            for j, value in enumerate(row)
+        ]
+        for i, row in enumerate(a)
+    ]
+
+
+def inverse_unit_lower_from_l(l: Matrix) -> Matrix:
+    n = len(l)
+    a = [[l[i][j] + float(i == j) for j in range(n)] for i in range(n)]
+    inverse = [[0.0 for _ in range(n)] for _ in range(n)]
+    for col in range(n):
+        for row in range(n):
+            rhs = float(row == col) - sum(
+                a[row][k] * inverse[k][col] for k in range(row)
+            )
+            inverse[row][col] = rhs / a[row][row]
+    return inverse
+
+
+def scale_rows(a: Matrix, factors: Sequence[float]) -> Matrix:
+    return [[value * factors[i] for value in row] for i, row in enumerate(a)]
+
+
+def add(a: Matrix, b: Matrix) -> Matrix:
+    return [[x + y for x, y in zip(ra, rb)] for ra, rb in zip(a, b)]
+
+
+def sigmoid(x: float) -> float:
+    return 1.0 / (1.0 + exp(-x))
+
+
+def show(name: str, value: object) -> None:
+    print(f"{name} = {value}")
+
+
+def token_recurrence(
+    q: Matrix,
+    k: Matrix,
+    v: Matrix,
+    gates: Sequence[float],
+    beta: Sequence[float],
+    state: Matrix,
+    scale: float,
+) -> tuple[Matrix, Matrix]:
+    """One token at a time, state layout [V, K]."""
+    outputs: Matrix = []
+    current = [row[:] for row in state]
+    for t in range(len(gates)):
+        decay = 2.0 ** gates[t]
+        decayed = [[value * decay for value in row] for row in current]
+        prediction = matmul(decayed, transpose([k[t]]))
+        residual = [[v[t][i] - prediction[i][0]] for i in range(len(prediction))]
+        update = [[beta[t] * residual[i][0]] for i in range(len(residual))]
+        write = matmul(update, [k[t]])
+        current = add(decayed, write)
+        query = [[scale * q[t][0]]]
+        outputs.append([row[0] for row in matmul(current, query)])
+    return outputs, current
+
+
+def main() -> None:
+    q: Matrix = [[1.0], [1.0]]
+    k: Matrix = [[1.0], [1.0]]
+    v: Matrix = [[3.0], [4.0]]
+    g_after_activation = [-1.0, -1.0]
+    beta_logits = [0.0, 0.0]
+    state: Matrix = [[2.0]]
+    scale = 1.0
+
+    beta = [sigmoid(x) for x in beta_logits]
+    g_cumsum: List[float] = []
+    running = 0.0
+    for gate in g_after_activation:
+        running += gate
+        g_cumsum.append(running)
+    g_total = g_cumsum[-1]
+
+    print("step 1: prefix decay and four Q/K transforms")
+    decay = [2.0 ** x for x in g_cumsum]
+    inverse_decay = [2.0 ** (-x) for x in g_cumsum]
+    k_decayed = scale_rows(k, decay)
+    q_decayed = [[row[0] * factor * scale] for row, factor in zip(q, decay)]
+    k_inv = scale_rows(k, inverse_decay)
+    k_restored = scale_rows(k_inv, [2.0 ** g_total] * len(k_inv))
+    show("beta", beta)
+    show("g_cumsum", g_cumsum)
+    show("g_total", g_total)
+    show("K_decay", k_decayed)
+    show("Q_decay", q_decayed)
+    show("K_inv", k_inv)
+    show("K_restored", k_restored)
+
+    print("step 2: L and Mqk")
+    raw_k_interaction = matmul(k_decayed, transpose(k_inv))
+    l = scale_rows(lower_triangle(raw_k_interaction, include_diagonal=False), beta)
+    mqk = lower_triangle(matmul(q_decayed, transpose(k_inv)), include_diagonal=True)
+    show("K_decay @ K_inv.T", raw_k_interaction)
+    show("L", l)
+    show("Mqk", mqk)
+
+    print("step 3: INV = (I + L)^-1")
+    inv = inverse_unit_lower_from_l(l)
+    show("INV", inv)
+
+    print("step 4: residual and U")
+    old_state_prediction = matmul(k_decayed, transpose(state))
+    residual = [[x - y for x, y in zip(rv, pv)] for rv, pv in zip(v, old_state_prediction)]
+    v_adjusted = scale_rows(residual, beta)
+    u = matmul(inv, v_adjusted)
+    show("K_decay @ S.T", old_state_prediction)
+    show("residual", residual)
+    show("V_tilde", v_adjusted)
+    show("U", u)
+
+    print("step 5: output")
+    direct_output = matmul(q_decayed, transpose(state))
+    correction = matmul(mqk, u)
+    output = add(direct_output, correction)
+    show("Q_decay @ S.T", direct_output)
+    show("Mqk @ U", correction)
+    show("O", output)
+
+    print("step 6: next state")
+    delta_state = transpose(matmul(transpose(k_restored), u))
+    decayed_state = scale_rows(state, [2.0 ** g_total])
+    next_state = add(decayed_state, delta_state)
+    show("decayed state", decayed_state)
+    show("delta_state", delta_state)
+    show("S_new", next_state)
+
+    token_output, token_state = token_recurrence(
+        q, k, v, g_after_activation, beta, state, scale
+    )
+    print("token recurrence")
+    show("token output", token_output)
+    show("token state", token_state)
+
+    assert output == [[2.0], [2.5]]
+    assert next_state == [[2.5]]
+    assert token_output == output
+    assert token_state == next_state
+    print("six-step check: PASS")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+运行：
+
+```bash
+python3 operators/code/flashkda/kda_six_step_trace.py
+```
+
+预期末尾：
+
+```text
+O = [[2.0], [2.5]]
+S_new = [[2.5]]
+token output = [[2.0], [2.5]]
+token state = [[2.5]]
+six-step check: PASS
+```
+
+这验证的是缩维后的 6 步数学轨迹，以及它和逐 token 递推的一致性。真实 FlashKDA kernel 需要 CUDA 12.9+、PyTorch 2.4+ 和 SM90+ GPU；当前环境是 macOS arm64，这里完成的是 CPU 数学核对。
+
+### 7. 步骤和结果的对应
+
+| 步骤 | 使用的衰减量 | 这一步产出 |
+| --- | --- | --- |
+| 1 | 四个张量本身 | `K_decay`、`Q_decay`、`K_inv`、`K_restored` |
+| 2 | `K_decay`、`Q_decay`、`K_inv` | `L`、`Mqk` |
+| 3 | 第 2 步的 `L` | `INV` |
+| 4 | `K_decay`，以及第 3 步的 `INV` | 残差、`Ṽ`、`U` |
+| 5 | `Q_decay`，以及第 2 步的 `Mqk` | `O` |
+| 6 | `K_restored`、`g_total` | `S_new` |
+
+若 `K_restored` 被换成 `K_decay`，第 6 步会把写入按“块入口到当前位置”的衰减送进块末状态，这个例子的 `delta_state` 会从 2 变成 `0.5·1 + 0.25·1.5 = 0.875`，`S_new` 从 2.5 变成 1.375。若第 4 步停在 `Ṽ` 而不乘 `INV`，第二个写入保持 1.75，输出和结束状态都会偏离逐 token 结果。
+
+### 8. 自检与答案
+
+1. 逐 token 的三个动作按什么顺序发生？读出使用更新前还是更新后的状态？
+   - 答：先忘，再改，再读。读出使用写入当前修正之后的状态，所以当前输出包含当前 token 刚写入的信息。
+2. token 形式和分块形式在状态更新时间上有什么差别？
+   - 答：token 形式每个 token 更新一次状态。分块形式在块内用矩阵算出各 token 的写入和输出，块结束时才得到交给下一块的 `S_new`。
+3. `K_inv` 出现在哪几步？`K_restored` 出现在哪一步？
+   - 答：`K_inv` 出现在第 2 步，分别与 `K_decay`、`Q_decay` 相乘，构造 `L` 和 `Mqk`。`K_restored` 出现在第 6 步，把本块写入推进到块末状态。
+4. 第 4 步的 `Ṽ` 和第 4 步的 `U` 差在哪里？
+   - 答：`Ṽ` 从目标 Value 中扣掉入口状态的预测，再乘 `β`。`U=INV·Ṽ` 还扣掉本块内更早写入带来的预测。这个例子里第二个位置的 `Ṽ` 是 1.75，`U` 是 1.5。
+5. 这个手算例子里，分块输出和逐 token 输出分别是多少？
+   - 答：两者都是 `[2.0, 2.5]`，结束状态都是 `2.5`。
+
 ## 进度
 
 已经覆盖：
@@ -1350,6 +1768,7 @@ python3 operators/code/flashkda/kda_scalar_trace.py
 - [x] K_decay／Q_decay／K_inv／K_restored 的传播区间、相对衰减因式分解、两 token 数值轨迹与 K1/K2 workspace 保存边界。
 - [x] U 的实际残差写入含义、入口旧状态与块内更新预测的区别、从逐 token 递归推导单位下三角系统、两 token 修正数值轨迹与省略 INV 的错误结果。
 - [x] FlashKDA 的 KDA 数学、16-token chunk 内三角系统、K1 prepare → workspace → K2 recurrent state 的执行数据流及 TMA/warp specialization 边界。
+- [x] 公式记忆顺序：忘、改、读；token 形式与分块形式的分工；四个衰减张量对应的分块步骤；一块计算的 6 步公式与两 token 数值轨迹。
 
 下一知识点：
 

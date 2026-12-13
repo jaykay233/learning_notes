@@ -442,7 +442,7 @@ models/
 | 算子开发 / Gluon Blackwell 数据流与卷积 | [operators/11-triton-gluon-blackwell-dataflow-and-convolution.md](operators/11-triton-gluon-blackwell-dataflow-and-convolution.md)；[算子目录](operators/README.md) |
 | 算子开发 / Gluon CGA、multicast、2CTA 与 capstone GEMM | [operators/12-triton-gluon-multicta-and-capstone.md](operators/12-triton-gluon-multicta-and-capstone.md)；[算子目录](operators/README.md) |
 | 算子开发 / FlashMLA sparse decode、paged quantized KV 与 split-KV softmax merge | [operators/13-flashmla-sparse-attention-reading-guide.md](operators/13-flashmla-sparse-attention-reading-guide.md)；[可运行 CPU 数学示例](operators/code/flashmla/sparse_attention_split_merge.py) |
-| 算子开发 / FlashKDA KDA 递归、chunk 三角系统与 K1/K2 | [operators/14-flashkda-kda-dataflow-reading-guide.md](operators/14-flashkda-kda-dataflow-reading-guide.md) |
+| 算子开发 / FlashKDA KDA 递归、chunk 三角系统、K1/K2，以及忘／改／读与分块 6 步公式 | [operators/14-flashkda-kda-dataflow-reading-guide.md](operators/14-flashkda-kda-dataflow-reading-guide.md) |
 | 算子开发 / DeepSelect 阈值筛选式精确 TopK、动态 pivot 与反向最小 TopK | [operators/15-deepselect-threshold-topk.md](operators/15-deepselect-threshold-topk.md)；[可运行 CPU trace](operators/code/deepselect_threshold_demo.py) |
 | 算子开发 / 官方 FlashAttention varlen、ragged prefill 与 paged KV decode | [operators/16-official-flash-attention-varlen-paged.md](operators/16-official-flash-attention-varlen-paged.md)；[可运行 CPU layout trace](operators/code/flash_attention/varlen_paged_layout_demo.py) |
 | 算子开发 / CUDA 算子分析方法论：分类、roofline、下标三分法、tile 反推、`__launch_bounds__`、填零与负载均衡 | [operators/17-cuda-operator-analysis-methodology.md](operators/17-cuda-operator-analysis-methodology.md)；[GELU kernel](operators/code/cuda/gelu_erf.cu)、[MoE dW kernel](operators/code/cuda/moe_expert_dw.cu) |
