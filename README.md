@@ -261,6 +261,7 @@ models/
 │   ├── swa-bounded-replay.md      # SWA 有界重放公式与代价
 │   ├── mega-mhc.md                # Single-Pass / Mega-mHC 激活流量
 │   ├── engram-prefetch.md         # Engram RDMA prefetch 时序
+│   ├── hierarchical-indexer-topk.md # TopK/候选块选择：块 max→top-2048→16,384 位置掩码
 │   ├── reference/                 # HF 结构对齐参考实现（随机初始化）
 │   │   ├── config.py / modules.py / attention.py / model.py
 │   │   ├── verify_structure.py
@@ -754,6 +755,7 @@ PDL 不消除 CPU launch；Dynamic Parallelism 不等同于 PDL
 | [swa-bounded-replay.md](models/deepseek-v4.1-flash/swa-bounded-replay.md) | \(J_{exact}/J_{bounded}\)、\(L\cdot W\) vs \(W\) 代价 |
 | [mega-mhc.md](models/deepseek-v4.1-flash/mega-mhc.md) | Single-Pass 错位与 Mega-mHC \((n+1)d\) 读写 |
 | [engram-prefetch.md](models/deepseek-v4.1-flash/engram-prefetch.md) | hash 可提前、RDMA 与 block0 重叠 |
+| [hierarchical-indexer-topk.md](models/deepseek-v4.1-flash/hierarchical-indexer-topk.md) | `select_candidate_blocks` 五步（块 max、钉最新块、top-2048）、Top-512 各层搜索域、两个 16,384 巧合 |
 | [reference/reference.md](models/deepseek-v4.1-flash/reference/reference.md) | 40 层官方拓扑、`meta` 建图 + CPU smoke；不加载权重 |
 | 玩具脚本 | `toy_v41_flash.py` / `toy_extensions.py` / `toy_swa_bounded_replay.py` / `toy_mega_mhc.py` / `toy_engram_prefetch.py` |
 

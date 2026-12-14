@@ -227,3 +227,4 @@ Reindex:
 - [swa-bounded-replay.md](swa-bounded-replay.md)（交叉 [`../deepinfer/swa-bounded-replay.md`](../deepinfer/swa-bounded-replay.md)）
 - [mega-mhc.md](mega-mhc.md)
 - [engram-prefetch.md](engram-prefetch.md)
+- [hierarchical-indexer-topk.md](hierarchical-indexer-topk.md)（E 节选择算法展开：`select_candidate_blocks` 五步、16,384 巧合）
