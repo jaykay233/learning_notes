@@ -19,6 +19,7 @@
 | [11-pd-resource-allocation-and-simulator.md](11-pd-resource-allocation-and-simulator.md) | P/D 资源分配：有效 Prefill 吞吐、连续实例数、整数配置搜索与 benchmark-calibrated 离散事件仿真 |
 | [12-kvstream-multitier-kv-retrieval.md](12-kvstream-multitier-kv-retrieval.md) | KVStream：step 级 I/O 池、NVMe/PFS 聚合带宽、完成驱动路由、延迟写与 TTFT 边界 |
 | [13-attention-backend-kv-layout-map.md](13-attention-backend-kv-layout-map.md) | attention backend 全景：NHD/HND/LHBNC 的 stride 与分段数、roofline 强度判据、spec-decode 的 `reorder_batch_threshold` 分派、XQA/trtllm-gen/aiter/hpc 对照，以及布局与 block size 的推荐配置 |
+| [14-moe-decode-batch1.md](14-moe-decode-batch1.md) | B=1 MoE decode 的字节口径、GEMV 路径、CUDA Graph 固定形状、小并发 TP/EP 与公开测量 |
 | [examples/vllm_v1_token_budget.py](examples/vllm_v1_token_budget.py) | 可运行的预算模拟：两个请求、14 个普通 token、6 个 draft slot、20 个输入 slot |
 | [examples/sglang_dp_prefill_delayer.py](examples/sglang_dp_prefill_delayer.py) | 可运行的 DP attention 调度模拟：三个 rank 的 mixed/all 状态与 idle units |
 | [examples/tensorrt_llm_generation_first_budget.py](examples/tensorrt_llm_generation_first_budget.py) | generation-first 与 chunked prefill 两种预算分配 trace |
@@ -30,6 +31,7 @@
 | [examples/pd_capacity_simulator.py](examples/pd_capacity_simulator.py) | P/D 容量公式、Prefill/Decode/KV 请求生命周期、P95/P99 与候选配置对比的 CPU 离散事件仿真 |
 | [examples/kvstream_multitier_retrieval.py](examples/kvstream_multitier_retrieval.py) | NVMe/PFS 带宽漂移下固定切分与完成驱动路由的离散事件对比 |
 | [examples/attention_backend_layout_map.py](examples/attention_backend_layout_map.py) | 三种 KV 布局的 stride 与子块分段数、算术强度与 ridge、backend 对照表；`--scan <vllm>` 从源码现场抽取布局声明 |
+| [examples/moe_decode_batch1_bytes.py](examples/moe_decode_batch1_bytes.py) | B=1 MoE decode 一层专家权重字节，以及 Mixtral 冷专家搬运量 |
 
 ## 当前进度
 
@@ -48,6 +50,7 @@
 - [x] P/D 资源数量公式、TTFT 下的有效 Prefill 吞吐、TPOT 下的 Decode batch 与离散事件仿真
 - [x] KVStream 的 step 级多级存储读取池、聚合带宽下界、完成驱动路由与写放大边界
 - [x] attention backend 的 KV 布局（NHD/HND/LHBNC）、roofline 判据与 spec-decode 分派
+- [x] B=1 MoE decode 的专家权重字节、GEMV 路径、CUDA Graph 与小并发并行方式
 - [ ] TensorRT-LLM 的 ADP router、phase intent 与 dummy request
 
 ## 已经覆盖

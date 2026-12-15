@@ -119,7 +119,8 @@ models/                      # DeepSeek / GLM / Kimi / Qwen / MiMo 架构笔记
 cuda-graph/
 ├── 01-basics-and-memory-saver.md              # Graph 是什么；region / pause / resume
 ├── 02-sglang-cudagraph-vs-inductor-trees.md   # 录图粒度；CudaGraphRunner vs CUDAGraph Trees
-└── 03-flavors-vmm-and-hijack.md               # 几种外壳对照；VMM；劫持换分配器
+├── 03-flavors-vmm-and-hijack.md               # 几种外壳对照；VMM；劫持换分配器
+└── 04-vmm-scope-and-nvshmem.md                # VMM 的地址与物理页、适用版本，以及和 NVSHMEM 的分工
 ```
 
 ```
@@ -190,6 +191,8 @@ communication/
 ├── 46_perf_capacity_planner.py                # 可运行：有效带宽曲线 + 消息率提升 + 瓶颈判定
 ├── 47-rdma-rpc-kv-design.md                   # 端到端设计：RPC 并发 / 单边 READ / rkey 窗口 / credit
 ├── 47_rpc_kv_design_sim.py                    # 可运行：M/M/W 排队 + 三条路径账本 + 隔离内存
+├── 51-rail-optimized-topology-rails.md        # rail 是按 GPU 编号对齐的通路；同 rail 走 leaf，跨 rail 经 spine
+├── 51_rail_path.py                            # 可运行：按源/目标 GPU 编号打印 rail 路径
 └── verify_rdma_series.py                      # 验收：33-47 小节齐备 + 链接有效 + 脚本可跑 + 有提交
 ```
 
@@ -209,6 +212,7 @@ inference-scheduling/
 ├── 11-pd-resource-allocation-and-simulator.md # P/D 容量公式、有效吞吐、整数配置与离散事件仿真
 ├── 12-kvstream-multitier-kv-retrieval.md # NVMe/PFS 聚合带宽、完成驱动 I/O 与 TTFT 边界
 ├── 13-attention-backend-kv-layout-map.md # NHD/HND/LHBNC、roofline 判据、spec-decode 分派与四家 kernel
+├── 14-moe-decode-batch1.md # B=1 MoE decode 的字节、GEMV、CUDA Graph 与小并发并行
 └── examples/
     ├── vllm_v1_token_budget.py              # CPU 可运行预算模拟
     ├── sglang_dp_prefill_delayer.py         # CPU 可运行 DP attention 调度模拟
@@ -220,7 +224,8 @@ inference-scheduling/
     ├── impress_importance_tiering.py        # IMPRESS 决策与重排 trace
     ├── mepic_position_independent_kv.py     # MEPIC 精确性边界与 block 占用 trace
     ├── kvstream_multitier_retrieval.py      # 固定切分与完成驱动多级 KV 读取
-    └── attention_backend_layout_map.py      # 布局 stride/分段数、强度与 ridge、backend 对照 + --scan
+    ├── attention_backend_layout_map.py      # 布局 stride/分段数、强度与 ridge、backend 对照 + --scan
+    └── moe_decode_batch1_bytes.py           # B=1 MoE decode 一层专家权重字节
 ```
 
 ```
@@ -373,12 +378,13 @@ models/
 
 | 主题 | 文档 |
 |---|---|
-| CUDA Graph / memory-saver / SGLang Runner | [01](cuda-graph/01-basics-and-memory-saver.md)、[02](cuda-graph/02-sglang-cudagraph-vs-inductor-trees.md)、[03 · 几种外壳与 VMM](cuda-graph/03-flavors-vmm-and-hijack.md) |
+| CUDA Graph / memory-saver / SGLang Runner | [01](cuda-graph/01-basics-and-memory-saver.md)、[02](cuda-graph/02-sglang-cudagraph-vs-inductor-trees.md)、[03 · 几种外壳与 VMM](cuda-graph/03-flavors-vmm-and-hijack.md)、[04 · VMM 与 NVSHMEM](cuda-graph/04-vmm-scope-and-nvshmem.md) |
 | GPU 通信提交 / Proxy / GDAKI / GPI | [communication/01](communication/01-proxy-gdaki-gpi.md) |
 | MoE 训练 / MoK / pull-push / buffer | [communication/02](communication/02-mok-scheduling-and-buffers.md) |
 | MoK megakernel / 任务表 / CLC 抢活 / 专家行段映射 | [communication/29](communication/29-mok-moe-task-graph-and-grouped-gemm.md) |
 | 通算融合 Producer 通信 / NVSHMEM / quiet 与 signal | [communication/48](communication/48-fused-comm-producer-nvshmem-quiet-signal.md) |
 | NVSHMEM put / get / quiet / signal 完整例子 | [communication/50](communication/50-nvshmem-put-get-quiet-signal-example.md) |
+| rail-optimized 拓扑里的 rail、同 rail 与跨 rail 路径 | [communication/51](communication/51-rail-optimized-topology-rails.md) |
 | Green Context SM 划分 / cooperative launch / 通信窗口驻留 / cluster 与 GPC | [communication/49](communication/49-green-context-cooperative-cluster-residency.md) |
 | MoK count·pad·schedule / 交错排位 / 行语义三次变化 | [communication/30](communication/30-mok-count-pad-schedule-dataflow.md) |
 | MoK dispatch·combine 方向 / pull vs push / 写冲突消除 | [communication/31](communication/31-mok-dispatch-combine-direction.md) |
@@ -429,6 +435,7 @@ models/
 | P/D 资源分配 / 有效 Prefill 吞吐 / 整数配置 / 离散事件仿真 | [inference-scheduling/11](inference-scheduling/11-pd-resource-allocation-and-simulator.md) |
 | KVStream / NVMe+PFS 聚合带宽 / 完成驱动 I/O 池 / 写放大与 TTFT 边界 | [inference-scheduling/12](inference-scheduling/12-kvstream-multitier-kv-retrieval.md) |
 | KV 布局 NHD·HND·LHBNC / stride 分段 / roofline / spec-decode 分派 / XQA·trtllm-gen·aiter·hpc / 推荐配置 | [inference-scheduling/13](inference-scheduling/13-attention-backend-kv-layout-map.md) |
+| B=1 MoE decode 的字节、GEMV、CUDA Graph 与小并发并行 | [inference-scheduling/14](inference-scheduling/14-moe-decode-batch1.md) |
 | 投机解码（GPU vs LPU） | [speculative-decoding/01](speculative-decoding/01-gpu-vs-lpu-sram.md) |
 | DFlash cache 窗口、draft block query 数与因果可见性 | [speculative-decoding/02](speculative-decoding/02-dflash-cache-window-and-block-visibility.md) |
 | DFlash 2 候选路径选择、相邻边打分与轻量贪心 | [speculative-decoding/03](speculative-decoding/03-dflash2-candidate-path-selection.md) |
@@ -731,6 +738,7 @@ PDL 不消除 CPU launch；Dynamic Parallelism 不等同于 PDL
 | [29-mok-moe-task-graph-and-grouped-gemm.md](communication/29-mok-moe-task-graph-and-grouped-gemm.md) | MoK 计算编排：任务表公式与数值、grid 上界 vs 真实 cluster、CLC `try_cancel` 抢活与 drain、`compute_cluster_idx`→(expert,row block,col block) 走查、五个计数器的 `required_count`、bwd replay；附 CPU 复算脚本 |
 | [48-fused-comm-producer-nvshmem-quiet-signal.md](communication/48-fused-comm-producer-nvshmem-quiet-signal.md) | 通算融合里 Producer 承担通信、NVSHMEM 本地与远端寻址，以及 quiet 与 signal 的完成语义 |
 | [50-nvshmem-put-get-quiet-signal-example.md](communication/50-nvshmem-put-get-quiet-signal-example.md) | 2 个 PE 上的 put、quiet、signal、wait 与 get：完整程序、逐步数值、本地复算和预期输出 |
+| [51-rail-optimized-topology-rails.md](communication/51-rail-optimized-topology-rails.md) | rail 是按 GPU 编号对齐的通路；同 rail 只走对应 leaf，跨 rail 经过 spine |
 | [49-green-context-cooperative-cluster-residency.md](communication/49-green-context-cooperative-cluster-residency.md) | Green Context 的 SM 划分与对齐、Cooperative Launch、单次通信窗口内的 persistent，以及 `clusterDim=2` 与同一 GPC |
 
 ## DeepSeek-V4
