@@ -191,8 +191,14 @@ communication/
 ├── 46_perf_capacity_planner.py                # 可运行：有效带宽曲线 + 消息率提升 + 瓶颈判定
 ├── 47-rdma-rpc-kv-design.md                   # 端到端设计：RPC 并发 / 单边 READ / rkey 窗口 / credit
 ├── 47_rpc_kv_design_sim.py                    # 可运行：M/M/W 排队 + 三条路径账本 + 隔离内存
+├── 48-fused-comm-producer-nvshmem-quiet-signal.md # 通算融合 Producer 通信 / NVSHMEM / quiet·signal
+├── 49-green-context-cooperative-cluster-residency.md # Green Context SM 划分 / Coop Launch / 窗口驻留
+├── 50-nvshmem-put-get-quiet-signal-example.md # put / get / quiet / signal 完整例子
 ├── 51-rail-optimized-topology-rails.md        # rail 是按 GPU 编号对齐的通路；同 rail 走 leaf，跨 rail 经 spine
 ├── 51_rail_path.py                            # 可运行：按源/目标 GPU 编号打印 rail 路径
+├── 52-comm-compute-overlap-zhihu-ch1-interview.md # 通算 overlap 知乎第一章精读 + PD-KV/MoE 面试题
+├── 53-nvidia-senior-operator-interview-themes.md # 高级算子面试主题：3DGS / Orin TRT / FA·EAGLE / MoE·vLLM
+├── 54-deepep-ar-flag-ordering.md              # DeepEP：AR 同 QP 乱序、flag-before-data、fence 多 1 RTT
 └── verify_rdma_series.py                      # 验收：33-47 小节齐备 + 链接有效 + 脚本可跑 + 有提交
 ```
 
@@ -386,6 +392,9 @@ models/
 | NVSHMEM put / get / quiet / signal 完整例子 | [communication/50](communication/50-nvshmem-put-get-quiet-signal-example.md) |
 | rail-optimized 拓扑里的 rail、同 rail 与跨 rail 路径 | [communication/51](communication/51-rail-optimized-topology-rails.md) |
 | Green Context SM 划分 / cooperative launch / 通信窗口驻留 / cluster 与 GPC | [communication/49](communication/49-green-context-cooperative-cluster-residency.md) |
+| 通算 overlap 知乎第一章 / Warp Specialization / Device API / SM 饱和 / 面试题 | [communication/52](communication/52-comm-compute-overlap-zhihu-ch1-interview.md) |
+| 高级算子面试主题 / 3DGS / Orin TRT / FA·EAGLE / MoE·vLLM / 寒武纪→NVIDIA | [communication/53](communication/53-nvidia-senior-operator-interview-themes.md) |
+| DeepEP AR 乱序 / flag-before-data / atomic fence 多 1 RTT | [communication/54](communication/54-deepep-ar-flag-ordering.md) |
 | MoK count·pad·schedule / 交错排位 / 行语义三次变化 | [communication/30](communication/30-mok-count-pad-schedule-dataflow.md) |
 | MoK dispatch·combine 方向 / pull vs push / 写冲突消除 | [communication/31](communication/31-mok-dispatch-combine-direction.md) |
 | RDMA 面试题 / kernel bypass·MR·QP 状态机·PFC·DCQCN·排障 | [communication/32](communication/32-rdma-interview-questions.md) |
@@ -740,6 +749,9 @@ PDL 不消除 CPU launch；Dynamic Parallelism 不等同于 PDL
 | [50-nvshmem-put-get-quiet-signal-example.md](communication/50-nvshmem-put-get-quiet-signal-example.md) | 2 个 PE 上的 put、quiet、signal、wait 与 get：完整程序、逐步数值、本地复算和预期输出 |
 | [51-rail-optimized-topology-rails.md](communication/51-rail-optimized-topology-rails.md) | rail 是按 GPU 编号对齐的通路；同 rail 只走对应 leaf，跨 rail 经过 spine |
 | [49-green-context-cooperative-cluster-residency.md](communication/49-green-context-cooperative-cluster-residency.md) | Green Context 的 SM 划分与对齐、Cooperative Launch、单次通信窗口内的 persistent，以及 `clusterDim=2` 与同一 GPC |
+| [52-comm-compute-overlap-zhihu-ch1-interview.md](communication/52-comm-compute-overlap-zhihu-ch1-interview.md) | 知乎通算 overlap 第一章精读：SM/Warp Specialization、同 kernel、NVSHMEM Device API、SM 配额与 Green Context；16 题接到 PD-KV / MoE |
+| [53-nvidia-senior-operator-interview-themes.md](communication/53-nvidia-senior-operator-interview-themes.md) | NVIDIA 高级算子面试主题卡：3DGS、bev_pool_v2/Orin TRT、FlashAttention/EAGLE、MoE/vLLM、寒武纪→NVIDIA |
+| [54-deepep-ar-flag-ordering.md](communication/54-deepep-ar-flag-ordering.md) | DeepEP 序关系：AR 在 packet/path 层拆分、同 QP 可乱序、flag-before-data、atomic fence 约多 1 RTT |
 
 ## DeepSeek-V4
 
