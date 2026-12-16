@@ -58,6 +58,7 @@ operators/                   # 算子开发（CUDA / Triton / TileLang）
 ├── 19-ols-least-squares.md
 ├── 20-text-watermarking.md
 ├── 21-interview-sm-structure.md
+├── 22-interview-h-b-chip-floorplan.md
 └── code/
     ├── cuda/                # 原生 CUDA / WMMA
     ├── triton/              # Triton；含固定 revision 的 Gluon 教程归档
@@ -473,6 +474,7 @@ models/
 | 算子开发 / Muon 单步更新：奇异值标量映射、波量化模型、SYRK 与对拍分层 | [operators/18-muon-newton-schulz-update.md](operators/18-muon-newton-schulz-update.md)；[已对拍的内核](operators/code/muon/muon.cu)、[SYRK 优化版](operators/code/muon/muon_opt.cu)、[对拍脚本](operators/code/muon/muon_reference_check.py)、[两版计时](operators/code/muon/bench_muon.py) |
 | 算子开发 / OLS 最小二乘：正规方程、单 kernel GJ 求解、`κ²·ε` 判据与不开 GPU 的索引仿真 | [operators/19-ols-least-squares.md](operators/19-ols-least-squares.md)；[单 kernel 求解](operators/code/cuda/ols.cu)、[索引仿真](operators/code/cuda/ols_emul.py)、[T4 对拍](operators/code/cuda/ols_check.py)、[GJ 数学验证](operators/code/cuda/ols_math_check.py) |
 | 算子面试 / SM 四分区、CUDA Core、Tensor Core、Register File 与 occupancy 容量账 | [operators/21-interview-sm-structure.md](operators/21-interview-sm-structure.md)；[occupancy 脚本](operators/code/cuda/sm_occupancy_budget.py) |
+| 算子面试 / H100、H200 与 B200 的 die、GPC、L2、HBM 排布 | [operators/22-interview-h-b-chip-floorplan.md](operators/22-interview-h-b-chip-floorplan.md)；[层次计数](operators/code/cuda/chip_floorplan_counts.py) |
 | AscendC CPU 孪生 / Colima | [ascendc/README.md](ascendc/README.md)、[add_custom](ascendc/examples/add_custom/) |
 | MLC / TVM / TensorIR / Tensorization | [mlc-tvm/README.md](mlc-tvm/README.md) |
 | MLIR / Operation 树 / Toy Dialect / Pass | [mlir-tutorial/README.md](mlir-tutorial/README.md) |

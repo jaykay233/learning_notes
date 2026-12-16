@@ -6,7 +6,7 @@
 小节：GPU 体系结构与 CUDA 基础（Q1–Q30）
 知识点：Q1 · SM 内部部件，以及 CUDA Core、Tensor Core、Register File 的分工
 上次：无。这是这份 128 题的第一课
-下次：Q2 · Grid、Block、Thread、Warp 的层级，以及 warp 宽度为什么是 32
+下次：H 卡与 B 卡的芯片排布，然后才是 Q2 · Grid、Block、Thread、Warp
 PTX：本课停在 SM 框图和容量数字，不进入单条指令
 ```
 
@@ -17,6 +17,7 @@ PTX：本课停在 SM 框图和容量数字，不进入单条指令
 ## 进度
 
 - [x] Q1 · SM 内部部件
+- [x] H 卡与 B 卡的芯片排布
 - [ ] Q2 · Grid / Block / Thread / Warp
 - [ ] Q3–Q30 · 其余 CUDA 基础
 - [ ] Q31–Q56 · 手撕 kernel
@@ -216,4 +217,6 @@ H100 最后一行的 binding 在并列时取字典里先出现的 `registers`。
 
 ## 下一知识点
 
-Q2：Grid 由 Block 组成，Block 整块放到一颗 SM 上，Block 内再按 32 个线程切成 Warp。下一课把“编程视图”和“硬件调度单位”分开，并算清 32 这个宽度和 128 字节访存的关系。
+先补芯片排布：H100 / H200 是单 die GH100，B200 是两颗 die 合成一块 GPU。GPC、TPC、L2 分区和 HBM 的位置见 [22-interview-h-b-chip-floorplan.md](22-interview-h-b-chip-floorplan.md)。
+
+其后才是 Q2：Grid 由 Block 组成，Block 整块放到一颗 SM 上，Block 内再按 32 个线程切成 Warp。下一课把“编程视图”和“硬件调度单位”分开，并算清 32 这个宽度和 128 字节访存的关系。
