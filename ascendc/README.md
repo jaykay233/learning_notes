@@ -1,7 +1,10 @@
-# AscendC · CPU 孪生开发环境
+# AscendC · CPU 孪生开发环境与自定义算子工程
 
-> 目标：在 **无 NPU** 的机器上用 CANN Toolkit 做 AscendC **CPU 域调测**（孪生调试），验证 kernel 逻辑后再上板。  
+> 目标：在 **无 NPU** 的机器上用 CANN Toolkit 做 AscendC **CPU 域调测**（孪生调试），并按 Host/Kernel 握手读懂一份自定义算子工程。
+>
 > 官方说明：[CPU 域孪生调试](https://asc.gitcode.com/guide/programming_guide/debug_and_tuning/functional_debug/cpu_twin_debug.html)
+
+读一份 CANN 自定义算子工程时，先看 [01 · 读懂一份 AscendC 自定义算子工程](01-mse-loss-custom-op-reading.md)。它按 MseLoss 讲 `op_host`、`op_kernel`、tiling、workspace 和双缓冲 `ProcessElementwise`。CPU 复算脚本是 [`code/mse_loss_trace.py`](code/mse_loss_trace.py)。
 
 本目录已在 **macOS arm64 + Colima + Docker** 上跑通：`add_custom` CPU 孪生 `max_abs_diff=0.0`（CANN **9.2.0-beta.1** aarch64 + 910b-ops）。
 
@@ -17,8 +20,8 @@
 
 推荐路径（三选一）：
 
-1. **远程 / 云上 Ubuntu** → `scripts/setup_linux_cpu.sh`  
-2. **本机 Colima（headless Docker，推荐）** → 见下节  
+1. **远程 / 云上 Ubuntu** → `scripts/setup_linux_cpu.sh`
+2. **本机 Colima（headless Docker，推荐）** → 见下节
 3. **Linux 虚拟机**（UTM / Parallels / VirtualBox）
 
 ### macOS：Colima
@@ -62,8 +65,8 @@ AI Core 内部的 AIC、AIV、片上存储和搬运通路见 [20 · AI Core 内�
 
 ### 2.1 系统依赖
 
-- OS：Ubuntu 20.04/22.04 等官方支持发行版  
-- gcc/g++ ≥ 7.3、cmake ≥ 3.16、Python 3.7–3.11 + pip  
+- OS：Ubuntu 20.04/22.04 等官方支持发行版
+- gcc/g++ ≥ 7.3、cmake ≥ 3.16、Python 3.7–3.11 + pip
 
 ### 2.2 安装 CANN Toolkit + ops（无需驱动）
 
@@ -176,6 +179,8 @@ docker build -t ascendc-cpu-dev -f docker/Dockerfile .
 ```text
 ascendc/
 ├── README.md
+├── 01-mse-loss-custom-op-reading.md   # 自定义算子工程阅读：Host/Kernel、tiling、workspace、双缓冲
+├── code/mse_loss_trace.py             # CPU 复算 golden 与 tiling
 ├── .gitignore                # build / cceprint / *.run 等
 ├── scripts/setup_linux_cpu.sh
 ├── scripts/with_docker.sh    # 按需启停：--rm 一键跑 / 交互
@@ -197,5 +202,14 @@ ascendc/
 | 运行缺 `libpem_davinci.so` | `LD_LIBRARY_PATH` 加上 `aarch64-linux/simulator/dav_2201/lib`（`run.sh` 已带） |
 | 仅 BuiltIn 关键字区分的重载冲突 | CPU 模式关键字被置空，勿靠 `__aicore__` 区分同名函数 |
 | 与 NPU 结果不一致 | CPU 孪生偏功能；性能/部分精度以 NPU 为准 |
+
+---
+
+## 7. 已经覆盖
+
+- [x] CPU 孪生环境与 `add_custom`
+- [x] 自定义算子工程阅读：目录分工、Host/Kernel 握手、tiling、workspace、双缓冲 `ProcessElementwise`（[01](01-mse-loss-custom-op-reading.md)）
+
+下一份工程课读 `ProcessReduce`：核内累加、单核写回，以及多核 64B 槽。
 
 本地 PDF 参考：`~/Downloads/books/CANN ... Ascend C算子开发指南.pdf`。

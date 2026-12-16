@@ -6,7 +6,7 @@ AI 编译器、GPU 编程、推理系统与模型架构的学习笔记，按主�
 |---|---|
 | [`models/`](models/) | 模型架构（DeepSeek / GLM / Kimi / Qwen / MiMo / MiMiMo / Hunyuan Hy4 / Inkling 2 Mini（looped）…） |
 | [`ascend-ai-compiler/`](ascend-ai-compiler/) | 昇腾版 AI 编译器 / 部署讲义（CANN、ATC、GE、om） |
-| [`ascendc/`](ascendc/) | AscendC 算子：**CPU 孪生**环境 + `add_custom`（macOS 用 Colima） |
+| [`ascendc/`](ascendc/) | AscendC 算子：CPU 孪生环境、`add_custom`，以及自定义算子工程阅读（Host/Kernel、tiling、workspace） |
 | [`operators/`](operators/) | 算子开发：从建模、正确性到性能与交付；含 Triton/Gluon、FlashMLA/FlashKDA、官方 FlashAttention varlen/paged KV，以及 DeepSelect 阈值式精确 TopK 读码 |
 | [`mlc-tvm/`](mlc-tvm/) | MLC / TVM：TensorIR、Schedule、端到端模型与 tensorization |
 | [`mlir-tutorial/`](mlir-tutorial/) | MLIR 实战：Operation 树、Toy Dialect、Pass、Pattern Rewrite 与 lowering |
@@ -30,8 +30,10 @@ ascend-ai-compiler/          # 原「AI 编译器」课 → 昇腾 CANN 全量�
 ├── 01 … 20
 ├── labs/lab1…lab6
 └── codes/lab1/              # Lab1：inputs / expected / Pass / MLIR 工具
-ascendc/                     # AscendC CPU 孪生（Colima + CANN 9.x）
+ascendc/                     # AscendC CPU 孪生（Colima + CANN 9.x）+ 自定义算子工程阅读
 ├── README.md
+├── 01-mse-loss-custom-op-reading.md  # Host/Kernel、tiling、workspace、双缓冲
+├── code/mse_loss_trace.py            # CPU 复算 golden 与 tiling
 ├── scripts/setup_linux_cpu.sh
 ├── docker/Dockerfile
 └── examples/add_custom/     # vector add；run.sh -r cpu -v Ascend910B1
@@ -343,7 +345,7 @@ models/
 
 ## AscendC（CPU 孪生）
 
-与讲义里的 CANN 部署互补：这里练 **自定义算子** 的 CPU 域调试（无 NPU 也可）。macOS 走 **Colima headless Docker**，容器内装 CANN Toolkit。
+与讲义里的 CANN 部署互补：这里练 **自定义算子** 的 CPU 域调试（无 NPU 也可），并按工程目录读 Host 计划和 Device kernel。macOS 走 **Colima headless Docker**，容器内装 CANN Toolkit。
 
 入口：[ascendc/README.md](ascendc/README.md)
 
@@ -351,6 +353,8 @@ models/
 |---|---|
 | 环境 | Colima + `ascendc-cpu-dev`；`source /usr/local/Ascend/cann/set_env.sh`（CANN 9.x） |
 | 示例 | [`examples/add_custom`](ascendc/examples/add_custom/)：`bash run.sh -r cpu -v Ascend910B1` |
+| 工程阅读 | [01 · MseLoss 自定义算子工程](ascendc/01-mse-loss-custom-op-reading.md)：`op_host` / `op_kernel`、tilingKey、workspace、双缓冲 |
+| CPU 复算 | [`ascendc/code/mse_loss_trace.py`](ascendc/code/mse_loss_trace.py) |
 | 已验证 | aarch64 **9.2.0-beta.1** Toolkit + 910b-ops；CPU twin `max_abs_diff=0.0` |
 
 注意：Toolkit **不能**在 macOS 原生安装；`.run` 放 `ascendc/docker/cann-packages/`（不入库）。
@@ -478,6 +482,7 @@ models/
 | 算子面试 / H100、H200 与 B200 的 die、GPC、L2、HBM 排布 | [operators/22-interview-h-b-chip-floorplan.md](operators/22-interview-h-b-chip-floorplan.md)；[层次计数](operators/code/cuda/chip_floorplan_counts.py) |
 | 算子面试 / GPC 与 TPC 的包含关系、硬件内容和 cluster 放置范围 | [operators/23-interview-gpc-vs-tpc.md](operators/23-interview-gpc-vs-tpc.md)；[范围计数](operators/code/cuda/gpc_tpc_scope.py) |
 | AscendC CPU 孪生 / Colima | [ascendc/README.md](ascendc/README.md)、[add_custom](ascendc/examples/add_custom/) |
+| AscendC 自定义算子工程 / Host·Kernel·tiling·workspace | [ascendc/01](ascendc/01-mse-loss-custom-op-reading.md)；[CPU 复算](ascendc/code/mse_loss_trace.py) |
 | MLC / TVM / TensorIR / Tensorization | [mlc-tvm/README.md](mlc-tvm/README.md) |
 | MLIR / Operation 树 / Toy Dialect / Pass | [mlir-tutorial/README.md](mlir-tutorial/README.md) |
 | GPU layout / Tensor Core / WGMMA / TMEM | [modern-gpu-programming-for-mlsys/README.md](modern-gpu-programming-for-mlsys/README.md) |
