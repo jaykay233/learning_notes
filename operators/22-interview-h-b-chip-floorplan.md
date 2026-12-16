@@ -6,7 +6,7 @@
 小节：GPU 体系结构与 CUDA 基础（Q1–Q30）
 知识点：H100 / H200 与 B200 的 die、GPC、TPC、SM、L2、HBM 排布
 上次：Q1 · SM 内部部件，以及 CUDA Core、Tensor Core、Register File
-下次：Q2 · Grid、Block、Thread、Warp 的层级，以及 warp 宽度为什么是 32
+下次：GPC 与 TPC 的分工，然后才是 Q2 · Grid、Block、Thread、Warp
 PTX：本课停在芯片层次。cluster 落在同一 GPC，对应硬件放置范围
 ```
 
@@ -18,6 +18,7 @@ Q1 打开的是一颗 SM。block 启动之后会被放到某一颗 SM 上，这�
 
 - [x] Q1 · SM 内部部件
 - [x] H 卡与 B 卡的芯片排布
+- [x] GPC 与 TPC 的分工
 - [ ] Q2 · Grid / Block / Thread / Warp
 - [ ] Q3–Q30 · 其余 CUDA 基础
 
@@ -165,4 +166,6 @@ B200 disabled SM: 12
 
 ## 下一知识点
 
-Q2：Grid 由 Block 组成，Block 整块放到一颗 SM 上，Block 内再按 32 个线程切成 Warp。芯片排布说明这颗 SM 落在哪个 GPC；Q2 再把软件层级和硬件调度单位分开。
+先分清 GPC 和 TPC：TPC 是 2 颗 SM 的成对单位，GPC 是 cluster 共同调度的范围。见 [23-interview-gpc-vs-tpc.md](23-interview-gpc-vs-tpc.md)。
+
+其后才是 Q2：Grid 由 Block 组成，Block 整块放到一颗 SM 上，Block 内再按 32 个线程切成 Warp。GPC 和 TPC 说明硬件分组；Q2 再把软件层级和硬件调度单位分开。
