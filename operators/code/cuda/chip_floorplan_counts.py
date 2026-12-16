@@ -12,7 +12,7 @@ measured on 28 H200 GPUs.
 
 def tpc_count(sm_count: int) -> int:
     if sm_count % 2 != 0:
-        raise ValueError("SM count must be even because each TPC holds 2 SMs")
+        raise ValueError("SM count must be even on these 2-SM/TPC datacenter GPUs")
     return sm_count // 2
 
 

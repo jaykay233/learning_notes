@@ -111,7 +111,7 @@ L2 在软件里仍是一份地址空间。Chips and Cheese 的指针追踪把 B2
 
 ## 排布数字能直接推出的结论
 
-1. 一个 TPC 固定 2 颗 SM，启用 SM 数是偶数。H100 SXM 的 132 对应 66 个 TPC。B200 的 148 对应 74 个 TPC。
+1. 这几档数据中心卡的白皮书写 `2 SMs/TPC`，启用 SM 数因此是偶数。H100 SXM 的 132 对应 66 个 TPC。B200 的 148 对应 74 个 TPC。V100 白皮书的对照表里，Tesla K40 是 15 颗 SM、15 个 TPC，每个 TPC 1 颗 SM。偶数结论跟着 `2 SMs/TPC` 这一档层次走。
 2. cluster 里的 block 落在同一 GPC。Hopper 满配 GPC 有 18 颗 SM。出货芯片上，论文测到 28 颗 H200 里有 23 颗是 6 个 16-SM GPC 加 2 个 18-SM GPC：`6 × 16 + 2 × 18 = 132`。另外 5 颗的切分更不均匀，最小 GPC 可以低到 10 颗 SM。
 3. 论文写 CUTLASS 在 H200 上把 size-8 cluster 的上限配成 15：7 个完整 GPC 各放 2 个，最小 GPC 放 1 个。cluster 数量跟最小那个 GPC 的可用 SM 走。
 4. H100 / H200 的远端访问是同一颗 die 上的另一个 L2 分区。B200 的远端还可以是另一颗 die。论文里 B200 远端 L2 从约 364 cycle 升到约 725 cycle。
