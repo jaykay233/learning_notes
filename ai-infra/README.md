@@ -6,7 +6,7 @@
 
 | 文件 | 章节 | 状态 |
 |---|---|---|
-| [`02-model-architecture.md`](02-model-architecture.md) | 第 2 章 模型架构 | 已覆盖至 2.5；下一节 2.6.1 |
+| [`02-model-architecture.md`](02-model-architecture.md) | 第 2 章 模型架构 | 已覆盖至 2.6.1；下一节 2.6.2 |
 
 ## 进度（第 2 章）
 
