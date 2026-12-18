@@ -4,6 +4,7 @@ AI 编译器、GPU 编程、推理系统与模型架构的学习笔记，按主�
 
 | 目录 | 侧重 |
 |---|---|
+| [`ai-infra/`](ai-infra/) | 《深入理解 AI Infra》书笔记（第 2 章模型架构：\(M/F/R\)、KV、MLA、CED…） |
 | [`models/`](models/) | 模型架构（DeepSeek / GLM / Kimi / Qwen / MiMo / MiMiMo / Hunyuan Hy4 / Inkling 2 Mini（looped）…） |
 | [`ascend-ai-compiler/`](ascend-ai-compiler/) | 昇腾版 AI 编译器 / 部署讲义（CANN、ATC、GE、om） |
 | [`ascendc/`](ascendc/) | AscendC 算子：CPU 孪生环境、`add_custom`，以及自定义算子工程阅读（Host/Kernel、tiling、workspace） |
@@ -24,6 +25,9 @@ AI 编译器、GPU 编程、推理系统与模型架构的学习笔记，按主�
 ## 目录总览
 
 ```
+ai-infra/                    # 《深入理解 AI Infra》书笔记
+├── README.md
+└── 02-model-architecture.md # 第 2 章：已覆盖 2.1–2.3
 ascend-ai-compiler/          # 原「AI 编译器」课 → 昇腾 CANN 全量改写
 ├── 00-syllabus-checklist.md
 ├── glossary.md
