@@ -27,7 +27,7 @@ AI 编译器、GPU 编程、推理系统与模型架构的学习笔记，按主�
 ```
 ai-infra/                    # 《深入理解 AI Infra》书笔记
 ├── README.md
-└── 02-model-architecture.md # 第 2 章：已覆盖 2.1–2.4.2
+└── 02-model-architecture.md # 第 2 章：已覆盖 2.1–2.4
 ascend-ai-compiler/          # 原「AI 编译器」课 → 昇腾 CANN 全量改写
 ├── 00-syllabus-checklist.md
 ├── glossary.md
