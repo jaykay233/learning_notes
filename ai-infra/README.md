@@ -6,7 +6,8 @@
 
 | 文件 | 章节 | 状态 |
 |---|---|---|
-| [`02-model-architecture.md`](02-model-architecture.md) | 第 2 章 模型架构 | 已覆盖至 2.6.3（第 2 章完）；下一章第 3 章 |
+| [`02-model-architecture.md`](02-model-architecture.md) | 第 2 章 模型架构 | 已覆盖至 2.6.3（第 2 章完） |
+| [`03-inference-and-training-load.md`](03-inference-and-training-load.md) | 第 3 章 推理与训练负载 | 已覆盖至 3.1.1；下一节 3.1.2 |
 
 ## 进度（第 2 章）
 
@@ -22,3 +23,9 @@
 - [x] 2.6.1 全模型汇总
 - [x] 2.6.2 参数与精度 / \(B_{\max}\)
 - [x] 2.6.3 条件比较（第 2 章完）
+
+## 进度（第 3 章）
+
+- [x] 3.1.1 Prefill 与 Decode
+- [ ] 3.1.2 任务目标与评价指标
+- [ ] 3.1.3 请求分布
